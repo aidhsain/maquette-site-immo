@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Messagerie WhatsApp pour agence immobilière</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600&family=Anybody:wdth,wght@75..150,500..900&display=swap">
+<style>
+:root{color-scheme:light;--nuit:#12302c;--mur:#2a5650;--lampe:#f5b52e;--encre:#12302c;--doux:#4a635f;--trait:#c4d1cd;--taxi:#c8102e;--vert:#0f5a4e;--clair:#e7efec}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:#fff;color:var(--encre);font:16px/1.45 "Albert Sans",Arial,sans-serif}
+h1,h2{font-family:"Anybody","Arial Black",sans-serif;font-stretch:115%;font-weight:800;line-height:1.1;margin:0}h1{font-size:23px}h2{font-size:17px}h3{font-size:16px;margin:0}p,dl,dd,ul{margin:0;padding:0}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--taxi);outline-offset:2px}
+.b{min-height:44px;padding:7px 15px;border:1.5px solid var(--trait);border-radius:999px;background:#fff;font-weight:600;font-size:15px}.b.plein{background:var(--vert);border-color:var(--vert);color:#fff}
+.haut{background:var(--nuit);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.haut p{flex:1 1 300px;color:#cfe0dc;font-size:14.5px}.haut .b{background:none;color:#fff;border-color:#7fa39c}
+.vues{display:none;gap:6px;width:100%}.vues .b{flex:1}.vues .b[aria-pressed=true]{background:var(--lampe);border-color:var(--lampe);color:var(--encre)}
+.scene{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:0}
+.cote{background:var(--clair);padding:14px 20px 18px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
+.tel{background:#efe7dd;border-radius:26px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;box-shadow:0 0 0 6px var(--nuit)}
+.tete{background:#0b5a4d;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}.tete span{font-size:13px}.tete b{display:block}
+.rond{flex:none;width:40px;height:40px;border-radius:50%;background:var(--lampe);color:var(--encre);display:grid;place-items:center;font-weight:800;font-style:normal}
+.fil{overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain;background:#efe7dd}
+.m{max-width:86%;padding:7px 11px;border-radius:4px 12px 12px;background:#fff;white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start}
+.m.droite{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}.m.robot.droite{background:#fff3cf}
+.m small{display:block;font-size:12.5px;color:#55656a;text-align:right}.m .de{text-align:left;font-weight:600}
+.note{align-self:center;text-align:center;font-size:13.5px;background:#fffdf6;border-radius:10px;padding:5px 12px;color:var(--doux)}
+.ch{width:86%;display:grid;gap:5px}.ch button{min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:#fff;color:#04705f;font-weight:600}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px;background:#f0f2f5;align-items:end}
+textarea{resize:none;border:1px solid #c9d2d0;border-radius:20px;padding:10px 15px;height:46px;background:#fff;font-size:16px}
+.agence{display:grid;grid-template-columns:260px minmax(0,1fr) 270px;min-height:0}
+.liste{border-right:1.5px solid var(--trait);overflow-y:auto}.liste h2{padding:18px 16px 12px}
+.conv{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--trait);background:none;padding:12px 16px}.conv[aria-current=true]{background:var(--clair)}
+.conv .l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.conv .l b{font-size:16px}.conv .d{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--doux);font-size:14.5px}
+.et{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--clair);margin-top:5px}.conv[aria-current=true] .et{background:#fff}.conv .et.attend,.et.attend{background:var(--taxi);color:#fff}.conv .et.main,.et.main{background:var(--vert);color:#fff}
+.dis{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}.barre{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1.5px solid var(--trait)}.barre div{flex:1}.barre p{font-size:14px;color:var(--doux)}
+#retour{display:none}
+.vite{display:flex;gap:6px;overflow-x:auto;padding:9px 9px 0;background:#f0f2f5}.vite .b{flex:none;font-weight:400}
+.ferme{background:#fff3cf;padding:14px 16px;display:grid;gap:10px;justify-items:start}
+.fiche{border-left:1.5px solid var(--trait);padding:18px 16px;overflow-y:auto}.fiche dt{font-size:13.5px;color:var(--doux);margin-top:12px}.fiche dd{font-weight:600}.fiche dd.vide{font-weight:400;color:var(--doux)}
+.rdv{background:#fdf0cf;padding:14px;margin-top:18px;display:grid;gap:8px;justify-items:start}
+@media(max-width:1279px){.scene{grid-template-columns:340px minmax(0,1fr)}.agence{grid-template-columns:210px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.liste{grid-row:1/3}.fiche{border-left:0;border-top:1.5px solid var(--trait);max-height:210px}.fiche dl{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+@media(max-width:899px){.haut{padding:10px 14px}.haut p{flex-basis:100%;order:3;font-size:13.5px}.haut h1{flex:1;font-size:18px}.vues{display:flex;order:4}
+.scene,.agence{display:block;height:100%}.cote{height:100%;padding:0;display:block}.cote h2{display:none}.tel{height:100%;border-radius:0;box-shadow:none}
+body[data-vue=client] .agence,body[data-vue=agent] .cote{display:none}.liste{border:0;height:100%}.dis{height:62%}.fiche{height:38%;max-height:none}
+.agence:not(.ouverte) .dis,.agence:not(.ouverte) .fiche,.agence.ouverte .liste{display:none}#retour{display:block}.barre{padding:8px 12px;gap:8px}.barre p{display:none}.barre .b{padding:7px 12px;font-size:14px}}
+</style>
+</head>
+<body data-vue="client">
+<header class="haut"><h1>Messagerie WhatsApp</h1><p>Simulation : aucun message n’est envoyé. Agence, clients et biens fictifs.</p><button class="b" id="zero">Recommencer</button>
+<div class="vues"><button class="b" id="v-client" aria-pressed="true">Le client</button><button class="b" id="v-agent" aria-pressed="false">L’agence</button></div></header>
+<main class="scene">
+<section class="cote" aria-label="Téléphone du client"><h2>Ce que voit le client</h2>
+<div class="tel"><div class="tete"><i class="rond">A</i><div><b>Atlas Immo Casablanca</b><span id="qui-repond"></span></div></div><div class="fil" id="fil-c" aria-live="polite"></div>
+<form id="f-c"><textarea id="t-c" aria-label="Message du client" rows="1"></textarea><button class="b plein">Envoyer</button></form></div></section>
+<section class="agence" id="agence" aria-label="Écran de l’agence">
+<nav class="liste" aria-label="Conversations"><h2>Conversations</h2><div id="convs"></div></nav>
+<div class="dis"><div class="barre"><button class="b" id="retour">Retour</button><div><h3 id="nom"></h3><p id="etat"></p></div><button class="b" id="main"></button></div><div class="fil" id="fil-a"></div><div id="bas"></div></div>
+<aside class="fiche" id="fiche" aria-label="Fiche du client"></aside>
+</section>
+</main>
+<script>
+const $ = i => document.getElementById(i), el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
+const bouton = (t, c, f) => { const b = el("button", t, "b " + c); b.type = "button"; b.onclick = f; return b; };
+const AGENCE = "Atlas Immo Casablanca", H = 3600e3, TAUX_EURO = 10.8;
+const BIENS = [
+  { nom: "Appartement T3, 78 m²", type: "Appartement", quartier: "Zenata", prix: 1250000, atouts: ["Balcon", "Garage", "Ascenseur"] },
+  { nom: "Appartement T2, 55 m²", type: "Appartement", quartier: "Zenata", prix: 880000, atouts: ["Balcon", "Garage"] },
+  { nom: "Appartement T3, 90 m²", type: "Appartement", quartier: "Maarif", prix: 1700000, atouts: ["Balcon", "Ascenseur"] },
+  { nom: "Magasin, 60 m²", type: "Magasin", quartier: "Zenata", prix: 1280000, atouts: ["Vitrine", "Mezzanine", "Parking"] },
+  { nom: "Magasin d’angle, 45 m²", type: "Magasin", quartier: "Zenata", prix: 1150000, atouts: ["Vitrine", "Parking"] }];
+const CRITERES = { Appartement: ["Balcon", "Garage", "Ascenseur"], Magasin: ["Vitrine", "Parking", "Mezzanine"] };
+const BUDGETS = { Appartement: [900000, 1300000, 1800000], Magasin: [1200000, 1500000] };
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], deux = n => String(n).padStart(2, "0");
+const prix = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + " MAD", heure = t => { const d = new Date(t); return deux(d.getHours()) + ":" + deux(d.getMinutes()); };
+const jour = t => { const d = new Date(t); return `${JOURS[d.getDay()]} ${deux(d.getDate())}/${deux(d.getMonth() + 1)}`; }, quand = t => `${jour(t)} à ${heure(t)}`;
+const simple = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+let convs, moi, choisie, partie = 0;
+
+function depart() {
+  partie++; const n = Date.now(), msg = (de, texte, il) => ({ de, texte, t: n - il * H });
+  moi = { nom: "Client de la démo", fiche: {}, main: "robot", msgs: [], etape: "debut", choix: [] };
+  convs = [moi,
+    { nom: "Salma B.", main: "robot", attend: true, nonlu: 1, choix: [], fiche: { type: "Appartement", quartier: "Maarif", budget: 1800000, criteres: ["Ascenseur"] }, msgs: [
+      msg("client", "Bonjour, je cherche un appartement à Maarif, 1,8 million maximum.", 1.2), msg("robot", "Voici ce que je peux vous proposer :\n\nAppartement T3, 90 m², Maarif\n" + prix(1700000), 1.19), msg("client", "Les charges de copropriété sont de combien ?", 1), msg("robot", "Je n’ai pas cette information. Un agent va vous répondre ici.", 0.99)] },
+    { nom: "Mehdi A.", main: "agent", choix: [], fiche: { type: "Magasin", quartier: "Zenata", budget: 1300000, criteres: ["Vitrine"] }, msgs: [
+      msg("client", "Le magasin de 60 m² est encore libre ?", 5), msg("agent", "Bonjour Mehdi, oui, il est disponible. Voulez-vous le visiter cette semaine ?", 4.8), msg("client", "Oui, plutôt en fin de journée.", 4.6)] },
+    { nom: "Nadia R.", main: "agent", choix: [], fiche: { type: "Appartement", quartier: "Zenata", budget: 900000, criteres: ["Garage"] }, msgs: [
+      msg("client", "Je réfléchis et je reviens vers vous.", 51), msg("agent", "Très bien Nadia, je reste disponible.", 50.5)] }];
+  choisie = moi; $("t-c").value = "Bonjour, je cherche un bien à Casablanca."; brouillon = ""; $("agence").classList.remove("ouverte"); peindre();
+}
+let brouillon = "";
+
+// ---------- Robot à boutons, scénarisé ----------
+const dire = (de, texte, c = moi) => { c.msgs.push({ de, texte, t: Date.now() }); };
+function robot(texte, choix = []) {
+  const p = partie; moi.choix = [];
+  setTimeout(() => { if (p !== partie || moi.main !== "robot") return; dire("robot", texte); moi.choix = choix; peindre(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 600);
+}
+const AGENT = "Parler à un agent";
+function demander(etape, avant = "") {
+  moi.etape = etape; const f = moi.fiche;
+  if (etape === "type") robot(avant + "Que cherchez-vous ?", ["Appartement", "Magasin", AGENT]);
+  if (etape === "quartier") robot(avant + "Dans quel quartier ?", ["Zenata", "Maarif", "Peu importe"]);
+  if (etape === "budget") robot(avant + "Quel est votre budget maximum ? Vous pouvez aussi l’écrire.", BUDGETS[f.type].map(prix));
+  if (etape === "criteres") robot(avant + "Un critère important ? Vous pouvez en écrire plusieurs.", [...CRITERES[f.type], "Peu importe"]);
+  if (etape === "bien") {
+    const ok = BIENS.filter(b => b.type === f.type && b.prix <= f.budget), ici = ok.filter(b => b.quartier === f.quartier), l = ici.length ? ici : ok;
+    if (!l.length) { robot(avant + "Je n’ai pas de bien adapté dans ce budget. Un agent peut chercher pour vous.", [AGENT]); return; }
+    const intro = ici.length || f.quartier === "Peu importe" ? "Voici ce que je peux vous proposer :" : `Rien à ${f.quartier} dans ce budget, mais voici d’autres quartiers :`;
+    robot(avant + intro + l.map(b => { const sans = f.criteres.filter(c => !b.atouts.includes(c)); return `\n\n${b.nom}, ${b.quartier}\n${prix(b.prix)}\n${b.atouts.join(", ")}${sans.length ? ` (sans ${sans.join(", ").toLowerCase()})` : ""}`; }).join(""), [...l.map(b => b.nom), AGENT]);
+  }
+  if (etape === "forme") robot(avant + "Comment voulez-vous découvrir ce bien ?", ["Visite sur place", "Visio", "Appel"]);
+  if (etape === "creneau") {
+    moi.creneaux = []; for (let j = 1; moi.creneaux.length < 4; j++) for (const h of [11, 17]) { const d = new Date(); d.setDate(d.getDate() + j); d.setHours(h, 0, 0, 0); if (d.getDay()) moi.creneaux.push(+d); }
+    robot(avant + "Quel moment vous convient ?", [...moi.creneaux.map(quand), AGENT]);
+  }
+}
+function montant(s) {
+  const m = simple(s).replace(/[\s\u00a0\u202f]/g, "").match(/(\d+(?:[.,]\d+)?)(millions?|m(?!ad)|k|mille)?/); if (!m) return 0;
+  const u = m[2] || "", n = u ? parseFloat(m[1].replace(",", ".")) * (u[0] === "k" || u === "mille" ? 1e3 : 1e6) : +m[1].replace(/[.,]/g, "");
+  return Math.round(n * (/€|euro/i.test(s) ? TAUX_EURO : 1));
+}
+function versAgent() { moi.attend = true; moi.etape = "attente"; robot("C’est noté. Un agent va vous répondre ici, dans cette conversation."); }
+function client(s) {
+  dire("client", s); moi.nonlu = (moi.nonlu || 0) + (choisie === moi && agentVisible() ? 0 : 1);
+  const m = simple(s), f = moi.fiche, e = moi.etape, perdu = "Je n’ai pas compris. Choisissez une réponse ci-dessous.\n\n"; moi.choix = [];
+  if (moi.main === "robot") {
+    if (/\bagent\b|quelqu.un|conseiller/.test(m)) versAgent();
+    else if (e === "debut") demander("type", `Bonjour, je suis l’assistant automatique de ${AGENCE}. `);
+    else if (/\bmenu\b/.test(m)) { moi.attend = false; if (!moi.rdv) moi.fiche = {}; demander("type"); }
+    else if (e === "type") { const t = /appart/.test(m) ? "Appartement" : /magasin|commerce|local/.test(m) ? "Magasin" : ""; if (t) { f.type = t; demander("quartier"); } else demander("type", perdu); }
+    else if (e === "quartier") { const q = ["Zenata", "Maarif"].find(q => m.includes(simple(q))) || (/importe|partout/.test(m) ? "Peu importe" : ""); if (q) { f.quartier = q; demander("budget"); } else demander("quartier", perdu); }
+    else if (e === "budget") { const n = montant(s); if (n >= 50000) { f.budget = n; demander("criteres"); } else demander("budget", perdu); }
+    else if (e === "criteres") { const l = CRITERES[f.type].filter(c => m.includes(simple(c))); if (l.length || /importe|aucun|non/.test(m)) { f.criteres = l; demander("bien"); } else demander("criteres", perdu); }
+    else if (e === "bien") { const b = BIENS.find(b => simple(b.nom) === m); if (b) { f.bien = `${b.nom}, ${b.quartier}`; demander("forme"); } else demander("bien", perdu); }
+    else if (e === "forme") { const x = /visio/.test(m) ? "Visio" : /appel/.test(m) ? "Appel" : /visite/.test(m) ? "Visite sur place" : ""; if (x) { moi.forme = x; demander("creneau"); } else demander("forme", perdu); }
+    else if (e === "creneau") { const t = moi.creneaux.find(t => simple(quand(t)) === m); if (t) { moi.rdv = { texte: `${moi.forme}, ${quand(t)}`, confirme: false }; moi.etape = "fin"; robot(`C’est réservé : ${moi.forme.toLowerCase()} le ${quand(t)}.\n${f.bien}.\n\nUn agent vous confirmera le rendez-vous ici.`); } else demander("creneau", perdu); }
+    else if (e === "fin") { moi.attend = true; robot("Merci, je transmets votre message à un agent. Écrivez « menu » pour une nouvelle recherche."); }
+  }
+  peindre();
+}
+
+// ---------- Agence ----------
+const agentVisible = () => innerWidth >= 900 || (document.body.dataset.vue === "agent" && $("agence").classList.contains("ouverte"));
+const dernierClient = c => Math.max(0, ...c.msgs.filter(m => m.de === "client").map(m => m.t));
+function prendre(c) { c.main = "agent"; c.attend = false; c.choix = []; }
+function repondre(s) { prendre(choisie); dire("agent", s, choisie); brouillon = ""; peindre(); $("t-a").focus(); }
+function rendre(c) { c.main = "robot"; if (c === moi) { c.choix = []; if (!["debut", "fin", "attente"].includes(c.etape)) demander(c.etape, "L’assistant automatique reprend la conversation. "); else if (c.etape === "attente") c.etape = "fin"; } }
+const bulle = (m, vue) => {
+  const droite = vue === "client" ? m.de === "client" : m.de !== "client", b = el("div", "", `m ${m.de}${droite ? " droite" : ""}`);
+  if (m.de !== "client") b.append(el("small", m.de === "robot" ? "Assistant automatique" : vue === "client" ? "Agent de l’agence" : "Vous", "de"));
+  b.append(m.texte, el("small", (Date.now() - m.t > 20 * H ? jour(m.t) + " " : "") + heure(m.t))); return b;
+};
+function peindre() {
+  if (agentVisible()) choisie.nonlu = 0;
+  $("qui-repond").textContent = moi.main === "robot" ? "Assistant automatique" : "Un agent vous répond";
+  const fc = moi.msgs.map(m => bulle(m, "client")); if (!fc.length) fc.push(el("p", "Écrivez comme un client, ou envoyez le message déjà prêt ci-dessous.", "note"));
+  if (moi.choix.length) { const d = el("div", "", "ch"); for (const x of moi.choix) { const b = el("button", x); b.type = "button"; b.onclick = () => client(x); d.append(b); } fc.push(d); }
+  $("fil-c").replaceChildren(...fc); $("fil-c").scrollTop = 1e6;
+  const total = convs.filter(c => c.nonlu || c.attend).length; $("v-agent").textContent = "L’agence" + (total ? ` (${total})` : "");
+  $("convs").replaceChildren(...convs.map(c => {
+    const d = c.msgs[c.msgs.length - 1], b = el("button", "", "conv"), l = el("span", "", "l"); l.append(el("b", c.nom), el("span", d ? (Date.now() - d.t > 20 * H ? jour(d.t).split(" ")[1] : heure(d.t)) : ""));
+    b.append(l, el("span", d ? d.texte : "Pas encore de message", "d"), etiquette(c)); if (c.nonlu) b.append(" ", el("span", c.nonlu > 1 ? c.nonlu + " nouveaux" : "1 nouveau", "et"));
+    b.setAttribute("aria-current", c === choisie); b.onclick = () => { choisie = c; brouillon = ""; $("agence").classList.add("ouverte"); peindre(); }; return b;
+  }));
+  const c = choisie, robotLa = c.main === "robot"; $("nom").textContent = c.nom;
+  $("etat").textContent = c.attend ? "Le client attend un agent." : robotLa ? "L’assistant répond automatiquement." : "L’assistant est en pause, vous répondez.";
+  $("main").textContent = robotLa ? "Prendre la main" : "Rendre à l’assistant"; $("main").className = "b" + (robotLa ? " plein" : ""); $("main").hidden = !c.msgs.length;
+  $("fil-a").replaceChildren(...(c.msgs.length ? c.msgs.map(m => bulle(m, "agent")) : [el("p", "La conversation apparaîtra ici dès que le client écrira.", "note")])); $("fil-a").scrollTop = 1e6;
+  basAgent(c); fiche(c);
+}
+const etiquette = c => c.attend ? el("span", "Attend un agent", "et attend") : c.main === "agent" ? el("span", "Agent", "et main") : el("span", "Assistant", "et");
+function basAgent(c) {
+  const z = $("bas"); if (!c.msgs.length) return z.replaceChildren();
+  if (Date.now() - dernierClient(c) > 24 * H) { // règle WhatsApp : message libre pendant 24 h après le dernier message du client
+    const d = el("div", "", "ferme"); d.append(el("p", c.modele ? "Modèle envoyé. Vous pourrez écrire librement dès que le client répondra." : "Dernier message du client il y a plus de 24 h. WhatsApp n’autorise plus qu’un modèle de message validé."));
+    if (!c.modele) d.append(bouton("Envoyer le modèle « Reprise de contact »", "plein", () => { c.modele = true; dire("agent", `Bonjour ${c.nom}, votre recherche est-elle toujours d’actualité ? Répondez à ce message pour en parler avec un agent.`, c); peindre(); }));
+    return z.replaceChildren(d);
+  }
+  const v = el("div", "", "vite"), f = el("form"), t = el("textarea"), ok = el("button", "Envoyer", "b plein"); t.id = "t-a"; t.rows = 1; t.value = brouillon; t.setAttribute("aria-label", "Réponse de l’agent"); t.placeholder = "Répondre au client";
+  t.oninput = () => brouillon = t.value;
+  for (const [n, s] of [["Saluer", "Bonjour, je suis votre agent. Je prends la suite de votre demande."], ["Proposer un appel", "Quand puis-je vous appeler pour en parler ?"], ["Demander un document", "Pouvez-vous m’envoyer votre simulation de financement ?"]]) v.append(bouton(n, "", () => { t.value = brouillon = s; t.focus(); }));
+  f.append(t, ok); f.onsubmit = e => { e.preventDefault(); const s = t.value.trim(); if (s) repondre(s); }; entree(t, f);
+  const avait = document.activeElement && document.activeElement.id === "t-a"; z.replaceChildren(v, f); if (avait) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+function fiche(c) {
+  const f = c.fiche, dl = el("dl"); for (const [n, v] of [["Recherche", f.type], ["Quartier", f.quartier], ["Budget maximum", f.budget && prix(f.budget)], ["Critères", f.criteres && (f.criteres.join(", ") || "Aucun")], ["Bien choisi", f.bien]]) { const x = el("div"); x.append(el("dt", n), el("dd", v || "À compléter", v ? "" : "vide")); dl.append(x); }
+  $("fiche").replaceChildren(el("h2", "Fiche du client"));
+  if (c.rdv) { const r = el("div", "", "rdv"); r.append(el("h3", c.rdv.confirme ? "Rendez-vous confirmé" : "Rendez-vous à confirmer"), el("p", c.rdv.texte)); if (!c.rdv.confirme) r.append(bouton("Confirmer au client", "plein", () => { c.rdv.confirme = true; dire("agent", `Votre rendez-vous est confirmé : ${c.rdv.texte}. À bientôt !`, c); peindre(); })); $("fiche").append(r); }
+  $("fiche").append(dl);
+}
+function entree(t, f) { t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; }
+$("main").onclick = () => { choisie.main === "robot" ? prendre(choisie) : rendre(choisie); peindre(); };
+$("retour").onclick = () => { $("agence").classList.remove("ouverte"); peindre(); };
+$("f-c").onsubmit = e => { e.preventDefault(); const s = $("t-c").value.trim(); if (s) { $("t-c").value = ""; client(s); } }; entree($("t-c"), $("f-c"));
+for (const v of ["client", "agent"]) $("v-" + v).onclick = () => { document.body.dataset.vue = v; for (const w of ["client", "agent"]) $("v-" + w).setAttribute("aria-pressed", v === w); peindre(); };
+$("zero").onclick = depart; addEventListener("resize", peindre); depart();
+</script>
+</body>
+</html>
