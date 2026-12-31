@@ -19,7 +19,8 @@ p{margin:0}a{color:var(--mer)}[hidden]{display:none!important}
 header{padding-block:16px;display:flex;align-items:center;gap:6px 26px;flex-wrap:wrap}
 header b{font:800 20px "Anybody",Arial,sans-serif;font-stretch:125%;margin-right:auto}
 header button{font:600 16px "Albert Sans",Arial,sans-serif;min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:var(--sol);color:#fff;cursor:pointer}
-header a{color:var(--encre);min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+header .wa{font-size:16px;padding:8px 20px;border-radius:999px;background:var(--sol);color:#fff;text-decoration:none}
+header a:not(.wa){color:var(--encre)}header a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
 .titre{padding-block:clamp(14px,2.4vw,34px) 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 48px;align-items:end}
 .reglage label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
 .reglage output{font:800 22px "Anybody",Arial,sans-serif;font-stretch:110%;color:#8f0a1f;white-space:nowrap}
@@ -194,7 +195,7 @@ const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) 
 const prix = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0MAD";
 const nomBien = b => `${b.type} ${b.detail}, ${String(b.surface).replace(".", ",")} m²`;
 const coche = n => document.querySelector(`input[name=${n}]:checked`).value;
-const lienWa = txt => "https://wa.me/" + CONFIG.whatsapp + (txt ? "?text=" + encodeURIComponent(txt) : "");
+const lienWa = txt => "https://wa.me/" + String(CONFIG.whatsapp).replace(/\D/g, "") + (txt ? "?text=" + encodeURIComponent(txt) : "");
 document.querySelectorAll("[data-agence]").forEach(e => e.textContent = CONFIG.agence);
 document.querySelectorAll("[data-ville]").forEach(e => e.textContent = CONFIG.ville);
 document.querySelectorAll("[data-demo]").forEach(e => e.hidden = !!CONFIG.webhook);
@@ -246,7 +247,7 @@ function choisir(i, clic) {
   document.querySelectorAll(".immeuble").forEach(k => k.setAttribute("aria-pressed", k.dataset.ref === b.ref));
   const t = el("div"), dl = el("dl"), a = el("div", "", "actions");
   for (const [x, y] of [["Quartier", b.quartier], ["Surface", String(b.surface).replace(".", ",") + " m²"], ...(b.plan ? [["Étage", b.plan.niveau ? `${b.plan.niveau}${b.plan.niveau === 1 ? "er" : "e"} sur ${b.plan.etages}` : "Rez-de-chaussée"]] : typeof b.etage === "number" ? [["Étage", b.etage ? b.etage + (b.etage === 1 ? "er" : "e") : "Rez-de-chaussée"]] : []), ["Disponibilité", b.livraison], ["Atouts", b.atouts.join(", ")]].filter(x => x[1])) dl.append(el("dt", x), el("dd", y));
-  const f = el("button", "Demander ce bien", "bouton"), w = el("button", "En parler sur WhatsApp", "bouton vert"); f.type = w.type = "button";
+  const f = el("button", "Demander ce bien", "bouton"); f.type = "button";
   const preparer = () => {
     interet = true; $(b.type === "Magasin" ? "type-m" : "type-a").checked = true; majType();
     if ([...$("quartier").options].some(o => o.value === b.quartier)) $("quartier").value = b.quartier;
@@ -254,8 +255,7 @@ function choisir(i, clic) {
     $("merci").hidden = true; $("demande").hidden = false; apercu();
   };
   f.onclick = () => { preparer(); $("contact-zone").scrollIntoView(); $("nom").focus({ preventScroll: true }); };
-  w.onclick = () => { preparer(); ouvrirWhatsApp(b); };
-  a.append(f, w);
+  a.append(f, versWhatsApp("En parler sur WhatsApp", "bouton vert", b, preparer));
   t.append(el("h2", `${b.type} ${b.detail} à ${b.quartier}`), el("p", prix(b.prix), "prix"), el("p", `environ ${String(Math.round(b.prix / CONFIG.tauxEuro / 1000) * 1000).replace(/\B(?=(\d{3})+$)/g, "\u00a0")} €`, "petit"), dl, a);
   $("fiche").replaceChildren(vues(b), t);
   if (clic && $("fiche").getBoundingClientRect().top > innerHeight * .75) $("fiche").scrollIntoView({ block: "nearest" });
@@ -296,9 +296,15 @@ const cadreMaquette = window.parent !== window;
 const signaler = m => { if (cadreMaquette && !CONFIG.webhook) window.parent.postMessage({ maquette: 1, ...m }, "*"); }; // vers la maquette seulement
 let simulation;
 const chargerSimulation = () => simulation ||= new Promise((ok, non) => { const c = el("script"); c.src = "demo-whatsapp.js"; c.onload = () => ok(DemoWhatsApp); c.onerror = () => { simulation = null; non(new Error("demo-whatsapp.js")); }; document.head.append(c); });
+// Un vrai lien, pas window.open : les navigateurs intégrés et les pages affichées dans un cadre bloquent les fenêtres ouvertes par script.
+function versWhatsApp(nom, classe, b, avant) {
+  const a = el(CONFIG.whatsapp ? "a" : "button", nom, classe);
+  if (!CONFIG.whatsapp) { a.type = "button"; a.onclick = () => { if (avant) avant(); ouvrirWhatsApp(b); }; return a; }
+  a.href = lienWa(); a.target = "_blank"; a.rel = "noopener";
+  a.onclick = () => { if (avant) avant(); apercu(); a.href = $("ouvrir-wa").href; }; return a;
+}
 async function ouvrirWhatsApp(b) {
   apercu();
-  if (CONFIG.whatsapp) return void window.open($("ouvrir-wa").href, "_blank", "noopener");
   const budget = montant($("budget").value) * ($("devise").value === "€" ? CONFIG.tauxEuro : 1), type = coche("type"), quartier = $("quartier").value;
   try {
     (await chargerSimulation()).ouvrir({
@@ -309,7 +315,7 @@ async function ouvrirWhatsApp(b) {
     });
   } catch (e) { console.error(e); $("note-wa").textContent = "La démonstration ne s’est pas chargée. Rechargez la page."; $("voie-wa").scrollIntoView(); }
 }
-$("wa-haut").onclick = () => ouvrirWhatsApp(null);
+{ const a = versWhatsApp("WhatsApp", "wa", null); a.id = "wa-haut"; $("wa-haut").replaceWith(a); }
 function apercu() {
   const m = $("message").value.trim(), q = $("quartier").value;
   const crit = [...document.querySelectorAll((coche("type") === "Magasin" ? "#crit-m" : "#crit-a") + " input:checked")].map(c => c.value.toLowerCase());

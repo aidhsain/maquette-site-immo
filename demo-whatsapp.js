@@ -12,7 +12,7 @@ const DemoWhatsApp = (() => {
 .wapp .h i{flex:none;width:42px;height:42px;border-radius:50%;background:#f5b52e;color:#12302c;display:grid;place-items:center;font:800 18px "Anybody",Arial,sans-serif}
 .wapp .h div{flex:1;min-width:0}.wapp .h b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wapp .h span{font-size:13px}
 .wapp .h button{width:46px;height:46px;border:0;background:none;color:#fff;font-size:28px;line-height:1;cursor:pointer;border-radius:50%}
-.wapp .simu{background:#fff3cf;padding:7px 14px;font-size:13px;text-align:center}
+.wapp .simu{background:#fff3cf;padding:7px 14px;font-size:13px;text-align:center}.wapp .simu a{display:block;padding:9px 0 7px;color:#0b5a4d;font-weight:600;font-size:14.5px}
 .wapp .fil{overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
 .wapp .m{max-width:86%;background:#fff;border-radius:4px 12px 12px;padding:8px 11px;white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start}
 .wapp .m.moi{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}
@@ -42,7 +42,9 @@ const DemoWhatsApp = (() => {
   function ouvrir({ agence, texte, bien, biens, client, numero, recherche, prix, nomBien, surRdv, voirAgent }) {
     const d = el('dialog', '', 'wapp'), tel = el('div', '', 'tel'), h = el('div', '', 'h'), t = el('div'), x = el('button', '×'), fil = el('div', '', 'fil'), f = el('form'), z = el('textarea'), ok = el('button', 'Envoyer');
     d.setAttribute('aria-label', 'Simulation de WhatsApp avec ' + agence); x.type = 'button'; x.setAttribute('aria-label', 'Fermer WhatsApp'); z.rows = 1; z.setAttribute('aria-label', 'Votre message'); fil.setAttribute('aria-live', 'polite');
-    t.append(el('b', agence), el('span', 'Assistant automatique')); h.append(el('i', agence[0]), t, x); f.append(z, ok); tel.append(h, el('p', 'Simulation : rien n’est envoyé.', 'simu'), fil, f); d.append(tel); document.body.append(d);
+    t.append(el('b', agence), el('span', 'Assistant automatique')); h.append(el('i', agence[0]), t, x); f.append(z, ok); const simu = el('p', 'Simulation : rien n’est envoyé.', 'simu'), vrai = el('a', 'Essayer dans mon vrai WhatsApp (je choisis le contact)');
+    const lier = () => { vrai.href = 'https://wa.me/?text=' + encodeURIComponent(z.value.trim() || texte); }; vrai.target = '_blank'; vrai.rel = 'noopener'; vrai.onclick = lier; lier(); // sans numéro : WhatsApp demande à qui envoyer
+    simu.append(vrai); tel.append(h, simu, fil, f); d.append(tel); document.body.append(d);
     const grandir = () => { z.style.height = 'auto'; z.style.height = Math.min(130, z.scrollHeight) + 'px'; };
     let etape = 'debut', forme = '', fin = false, attente = Promise.resolve();
     const bas = () => { fil.scrollTop = fil.scrollHeight; };

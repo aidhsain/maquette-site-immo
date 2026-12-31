@@ -88,8 +88,8 @@ const DEMO = (() => {
   const demandes = [{ id: "q1", client: "Leïla H.", whatsapp: "+33600000011", resume: "Appartement, habiter, Maarif, 170 000 €, avec terrasse", action: "Proposer A3", recue: ouvre(-1) + "T21:40" }, { id: "q2", client: "Adil M.", whatsapp: "+212600000012", resume: "Magasin, ouvrir un commerce, quartier libre, 900 000 MAD", action: "Demander le quartier et les critères importants", recue: ouvre(-2) + "T11:05" }];
   addEventListener("message", e => { // rendez-vous et demandes pris dans la maquette du site
     if (e.source !== parent || !e.data || !e.data.maquette) return;
-    if (e.data.type === "rdv") { const r = e.data.rdv; rdv.push(bien({ id: "d" + n++, suivi: "Prévu", nouveau: true, ...r })); rafraichir(jourDe(r.date)); }
-    if (e.data.type === "demande") { demandes.unshift({ id: "q" + n++, action: "Proposer un bien adapté", recue: new Date().toISOString().slice(0, 16), ...e.data.demande }); rafraichir(); }
+    if (e.data.type === "rdv") { const r = e.data.rdv; rdv.push(bien({ id: "d" + n++, suivi: "Prévu", nouveau: true, saisi: r.whatsapp !== "+33600000000", ...r })); rafraichir(jourDe(r.date)); }
+    if (e.data.type === "demande") { demandes.unshift({ id: "q" + n++, saisi: true, action: "Proposer un bien adapté", recue: new Date().toISOString().slice(0, 16), ...e.data.demande }); rafraichir(); }
   });
   return { agentDonnees: () => ({ agence: "Atlas Immo Casablanca", maintenant: new Date().toISOString().slice(0, 16), rdv: rdv.map(r => ({ ...r })), demandes: demandes.map(d => ({ ...d })) }),
     agentSuivi: (id, date, v) => { rdv.find(r => r.id === id).suivi = v; return ""; }, agentDemande: id => { demandes.splice(demandes.findIndex(d => d.id === id), 1); return ""; } };
@@ -126,8 +126,12 @@ function peindre() {
 }
 function bouton(t, c, f) { const b = el("button", t, c); b.type = "button"; b.onclick = () => f(b); return b; }
 function whatsapp(r, texte) {
-  if (!serveur) return bouton("Écrire sur WhatsApp", "plein", () => { info(`Démonstration : WhatsApp s’ouvrirait avec ${r.client} et ce message : « ${texte} »`); $("info").scrollIntoView({ block: "nearest" }); });
-  const a = el("a", "Écrire sur WhatsApp", "lien plein"); a.href = `https://wa.me/${r.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(texte)}`; a.target = "_blank"; a.rel = "noopener"; return a;
+  // Clients fictifs : lien sans numéro, WhatsApp demande à qui envoyer. Numéro saisi dans le site de la maquette, ou vraie feuille : conversation directe.
+  const fictif = !serveur && !r.saisi, num = r.whatsapp.replace(/\D/g, "").replace(/^00/, "");
+  if (!fictif && !/^[1-9]\d{9,14}$/.test(num)) return el("p", "Numéro WhatsApp à compléter avec l’indicatif du pays, par exemple +212.");
+  const a = el("a", "Écrire sur WhatsApp", "lien plein"); a.href = `https://wa.me/${fictif ? "" : num}?text=${encodeURIComponent(texte)}`; a.target = "_blank"; a.rel = "noopener";
+  if (fictif) a.onclick = () => info(`${r.client} est un client fictif : WhatsApp vous demande à qui envoyer le message. Pour un essai complet, faites une demande dans la vue client avec votre propre numéro.`);
+  return a;
 }
 async function agir(b, nom, args, dit) {
   b.disabled = true;
