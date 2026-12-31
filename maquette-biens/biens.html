@@ -15,17 +15,17 @@
   main{max-width:880px;margin:0 auto;padding:18px}
   h2{font-size:18px;margin:22px 0 10px}
   .carte{background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:14px;margin-bottom:10px}
-  .bien{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+  .bien{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
   .bien img{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#ddd}
   .petit{font-size:13px;color:var(--gris)}
   .etat{font-size:12px;padding:3px 8px;border-radius:99px;background:#e6f2ec;color:var(--ok);white-space:nowrap}
   .etat.off{background:#eee;color:#666}
   button{font:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--vert);color:#fff}
   button.doux{background:#fff;color:var(--vert);border:1px solid var(--ligne)}
-  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   form .plein{grid-column:1/-1}
   label{font-size:13px;color:var(--gris);display:grid;gap:4px}
-  input,select,textarea{font:inherit;padding:8px;border:1px solid var(--ligne);border-radius:8px;background:#fff;color:var(--texte)}
+  input,select,textarea{width:100%;min-width:0;font:inherit;padding:8px;border:1px solid var(--ligne);border-radius:8px;background:#fff;color:var(--texte)}
   .maj{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ligne)}
   .maj:last-child{border-bottom:0}
   .pill{font-size:12px;padding:3px 8px;border-radius:99px;background:#efe9dc}
@@ -36,7 +36,7 @@
 </head>
 <body>
 <header><nav style="display:flex;gap:10px;align-items:center"><a href="../agent.html" style="color:#cfe3dc">Rendez-vous</a><b>Mes biens</b></nav><span class="petit" style="color:#cfe3dc">Agence Exemple, Casablanca</span></header>
-<div class="bandeau">Maquette simulée : rien n'est enregistré dans la feuille ni publié sur le site. Les données restent dans cette page.</div>
+<div class="bandeau">Maquette simulée : rien n'est vraiment publié. Les données restent dans votre navigateur.</div>
 <main>
 
   <h2>Ajouter ou modifier un bien</h2>
@@ -50,26 +50,24 @@
       <label>Étage<input id="etage" type="number" min="0"></label>
       <label class="plein">Critères, séparés par des virgules<input id="criteres" placeholder="balcon, garage"></label>
       <label class="plein">Photos réelles (fichier)<input id="photo" type="file" accept="image/*"></label>
-      <label class="plein">Plan et vue 3D<select id="plan"><option value="oui">Plan et 3D</option><option value="non">Fiche seule</option></select></label>
       <div class="plein" style="display:flex;gap:8px;justify-content:flex-end">
         <button type="button" class="doux" id="annuler">Vider</button>
         <button type="submit" id="submit">Ajouter le bien</button>
       </div>
     </form>
-    <p class="note">Ajouter un bien crée une demande de mise à jour, que vous validez avant qu'elle soit faite.</p>
+    <p class="note">Vous gérez vos biens vous-même : chaque changement est immédiat pour le robot, et visible sur le site en 5 minutes au plus. Le plan et la vue 3D sont préparés pour vous, sur demande.</p>
   </div>
 
   <h2>Mes biens en ligne</h2>
   <div id="biens"></div>
 
-  <h2>Mises à jour demandées</h2>
+  <h2>Dernières mises à jour</h2>
   <div class="carte" id="majs"></div>
-  <p class="note">Un supplément est validé avec vous avant d'être fait.</p>
 </main>
 <div id="toast"></div>
 
 <script>
-const CLE='maquette-biens-v1';
+const CLE='maquette-biens-v2';
 const DEMO=[
  {ref:'A1',type:'Appartement',quartier:'Zenata',surface:78,prix:1250000,etage:3,criteres:['balcon','garage'],plan:'oui',actif:true},
  {ref:'A2',type:'Appartement',quartier:'Maarif',surface:55,prix:880000,etage:5,criteres:['ascenseur'],plan:'non',actif:true},
@@ -79,18 +77,20 @@ let memoire=null;
 const stock={get(){try{return localStorage.getItem(CLE)}catch(e){return memoire}},set(v){try{localStorage.setItem(CLE,v)}catch(e){memoire=v}}};
 let biens=JSON.parse(stock.get()||'null')||DEMO;
 let majs=[
- {txt:'Baisser le prix du bien A2',kind:'Petite mise à jour',fait:false},
- {txt:'Ajouter le nouveau bien A3, avec plan et 3D',kind:'Nouveau bien complet',fait:false}
+ {ref:'M1',action:'retiré',detail:''},
+ {ref:'A2',action:'modifié',detail:'Prix : 920 000 → 880 000 MAD'}
 ];
 function sauver(){stock.set(JSON.stringify(biens))}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function noter(ref,action,detail=''){majs.unshift({ref,action,detail})}
+function net(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function fmt(n){return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')}
 function dessiner(){
   const c=document.getElementById('biens');c.innerHTML='';
   biens.forEach((b,i)=>{
     const d=document.createElement('div');d.className='carte bien';
-    d.innerHTML=`<div style="width:64px;height:48px;border-radius:6px;background:#ddd;display:grid;place-items:center;font-size:12px;color:#666">${b.ref}</div>
-    <div><b>${b.type} ${b.surface} m², ${b.quartier}</b><div class="petit">${fmt(b.prix)} MAD · étage ${b.etage} · ${b.criteres.join(', ')||'sans critère'}</div>
+    d.innerHTML=`<div style="width:64px;height:48px;border-radius:6px;background:#ddd;display:grid;place-items:center;font-size:12px;color:#666">${net(b.ref)}</div>
+    <div><b>${b.type} ${b.surface} m², ${net(b.quartier)}</b><div class="petit">${fmt(b.prix)} MAD · étage ${b.etage} · ${net(b.criteres.join(', '))||'sans critère'}</div>
     <div class="petit">${b.plan==='oui'?'Plan et vue 3D':'Fiche seule'}</div></div>
     <div style="display:grid;gap:6px;justify-items:end"><span class="etat ${b.actif?'':'off'}">${b.actif?'En ligne':'Hors ligne'}</span>
     <button class="doux" data-i="${i}" data-act="modifier">Modifier</button><button class="doux" data-i="${i}" data-act="bascule">${b.actif?'Retirer':'Remettre en ligne'}</button></div>`;
@@ -99,8 +99,7 @@ function dessiner(){
   const m=document.getElementById('majs');m.innerHTML='';
   majs.forEach((x,i)=>{
     const d=document.createElement('div');d.className='maj';
-    d.innerHTML=`<div>${x.txt}<div class="petit"><span class="pill">${x.kind}</span></div></div>
-    ${x.fait?'<span class="fait">Fait</span>':`<button class="doux" data-i="${i}" data-act="fait">Marquer fait</button>`}`;
+    d.innerHTML=`<div><b>${net(x.ref)} : ${x.action}</b><div class="petit">${net(x.detail)}</div></div><span class="fait">Enregistré</span>`;
     m.appendChild(d);
   });
 }
@@ -112,18 +111,17 @@ document.getElementById('formulaire').addEventListener('submit',e=>{
     surface:+document.getElementById('surface').value,prix:+document.getElementById('prix').value,
     etage:+(document.getElementById('etage').value||0),
     criteres:document.getElementById('criteres').value.split(',').map(s=>s.trim()).filter(Boolean),
-    plan:document.getElementById('plan').value,actif:true};
+    plan:'non',actif:true};
   const k=biens.findIndex(x=>x.ref===ref);
-  if(k>=0){biens[k]=b;majs.push({txt:`Modifier le bien ${ref}, ${b.quartier}`,kind:'Petite mise à jour',fait:false});}else{biens.push(b);majs.push({txt:`Ajouter le bien ${ref}, ${b.quartier}`,kind:b.plan==='oui'?'Nouveau bien complet':'Nouveau bien, fiche seule',fait:false});}
-  sauver();dessiner();e.target.reset();document.getElementById('ref').readOnly=false;document.getElementById('submit').textContent='Ajouter le bien';toast('Enregistré dans la liste des mises à jour');
+  if(k>=0){const a=biens[k];b.plan=a.plan;b.actif=a.actif;biens[k]=b;noter(ref,'modifié',a.prix!==b.prix?`Prix : ${fmt(a.prix)} → ${fmt(b.prix)} MAD`:'');}else{biens.push(b);noter(ref,'ajouté',`${b.type} ${b.surface} m², ${b.quartier}, ${fmt(b.prix)} MAD`);}
+  sauver();dessiner();e.target.reset();document.getElementById('ref').readOnly=false;document.getElementById('submit').textContent='Ajouter le bien';toast(k<0?'Bien ajouté et en ligne':b.actif?'Modification en ligne':'Modification enregistrée, bien toujours retiré');
 });
-document.getElementById('annuler').addEventListener('click',()=>document.getElementById('formulaire').reset());
+document.getElementById('annuler').addEventListener('click',()=>{document.getElementById('formulaire').reset();document.getElementById('ref').readOnly=false;document.getElementById('submit').textContent='Ajouter le bien'});
 document.body.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const i=+b.dataset.i;
-  if(b.dataset.act==='bascule'){biens[i].actif=!biens[i].actif;sauver();toast(biens[i].actif?'Bien remis en ligne':'Bien retiré du site')}
-  if(b.dataset.act==='modifier'){const x=biens[i];document.getElementById('ref').value=x.ref;document.getElementById('type').value=x.type;document.getElementById('quartier').value=x.quartier;document.getElementById('surface').value=x.surface;document.getElementById('prix').value=x.prix;document.getElementById('etage').value=x.etage;document.getElementById('criteres').value=x.criteres.join(', ');document.getElementById('plan').value=x.plan;document.getElementById('ref').readOnly=true;document.getElementById('submit').textContent='Enregistrer la modification';document.getElementById('ref').scrollIntoView();toast('Modifiez le bien puis enregistrez');return}
-  if(b.dataset.act==='fait'){majs[i].fait=true;toast('Mise à jour marquée faite')}
+  if(b.dataset.act==='bascule'){biens[i].actif=!biens[i].actif;noter(biens[i].ref,biens[i].actif?'remis en ligne':'retiré');sauver();toast(biens[i].actif?'Bien remis en ligne':'Bien retiré du site')}
+  if(b.dataset.act==='modifier'){const x=biens[i];document.getElementById('ref').value=x.ref;document.getElementById('type').value=x.type;document.getElementById('quartier').value=x.quartier;document.getElementById('surface').value=x.surface;document.getElementById('prix').value=x.prix;document.getElementById('etage').value=x.etage;document.getElementById('criteres').value=x.criteres.join(', ');document.getElementById('ref').readOnly=true;document.getElementById('submit').textContent='Enregistrer la modification';document.getElementById('ref').scrollIntoView();toast('Modifiez le bien puis enregistrez');return}
   dessiner();
 });
 dessiner();
