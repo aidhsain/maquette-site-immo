@@ -9,3 +9,5 @@ Certains liens ouvrent le vrai WhatsApp : « Essayer dans mon vrai WhatsApp » e
 Photos : Pexels, auteurs crédités dans la page. 3D : three.js (licence MIT, `three-LICENSE.txt`).
 
 `messagerie/` contient une maquette à part, qui ne montre que la messagerie WhatsApp : téléphone du client et écran de l’agence. Tout y est simulé, aucun message ne part.
+
+`robot/` contient une maquette à part du robot WhatsApp à boutons : conversation du client, fiche, agenda et email de l’agence. Tout y est simulé.
