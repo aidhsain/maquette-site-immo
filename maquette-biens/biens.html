@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mes biens — maquette (simulée)</title>
+<style>
+  :root{--vert:#0b3d36;--creme:#f6f2ea;--texte:#1c1c1a;--gris:#6b6b64;--ligne:#e2dccd;--ok:#1f7a4a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--creme);color:var(--texte)}
+  header{background:var(--vert);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+  header b{font-size:17px}
+  .bandeau{background:#fff3c4;color:#5a4500;padding:8px 18px;font-size:13px}
+  main{max-width:880px;margin:0 auto;padding:18px}
+  h2{font-size:18px;margin:22px 0 10px}
+  .carte{background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:14px;margin-bottom:10px}
+  .bien{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+  .bien img{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#ddd}
+  .petit{font-size:13px;color:var(--gris)}
+  .etat{font-size:12px;padding:3px 8px;border-radius:99px;background:#e6f2ec;color:var(--ok);white-space:nowrap}
+  .etat.off{background:#eee;color:#666}
+  button{font:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--vert);color:#fff}
+  button.doux{background:#fff;color:var(--vert);border:1px solid var(--ligne)}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  form .plein{grid-column:1/-1}
+  label{font-size:13px;color:var(--gris);display:grid;gap:4px}
+  input,select,textarea{font:inherit;padding:8px;border:1px solid var(--ligne);border-radius:8px;background:#fff;color:var(--texte)}
+  .maj{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ligne)}
+  .maj:last-child{border-bottom:0}
+  .pill{font-size:12px;padding:3px 8px;border-radius:99px;background:#efe9dc}
+  .fait{color:var(--ok);font-size:13px}
+  .note{font-size:13px;color:var(--gris);margin-top:8px}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--vert);color:#fff;padding:10px 16px;border-radius:99px;display:none;font-size:14px}
+</style>
+</head>
+<body>
+<header><nav style="display:flex;gap:10px;align-items:center"><a href="../agent.html" style="color:#cfe3dc">Rendez-vous</a><b>Mes biens</b></nav><span class="petit" style="color:#cfe3dc">Agence Exemple, Casablanca</span></header>
+<div class="bandeau">Maquette simulée : rien n'est enregistré dans la feuille ni publié sur le site. Les données restent dans cette page.</div>
+<main>
+
+  <h2>Ajouter ou modifier un bien</h2>
+  <div class="carte">
+    <form id="formulaire">
+      <label>Référence<input id="ref" placeholder="A1" required></label>
+      <label>Type<select id="type"><option>Appartement</option><option>Magasin</option></select></label>
+      <label>Quartier<input id="quartier" placeholder="Zenata" required></label>
+      <label>Surface (m²)<input id="surface" type="number" min="1" required></label>
+      <label>Prix (MAD)<input id="prix" type="number" min="0" required></label>
+      <label>Étage<input id="etage" type="number" min="0"></label>
+      <label class="plein">Critères, séparés par des virgules<input id="criteres" placeholder="balcon, garage"></label>
+      <label class="plein">Photos réelles (fichier)<input id="photo" type="file" accept="image/*"></label>
+      <label class="plein">Plan et vue 3D<select id="plan"><option value="oui">Plan et 3D</option><option value="non">Fiche seule</option></select></label>
+      <div class="plein" style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="doux" id="annuler">Vider</button>
+        <button type="submit" id="submit">Ajouter le bien</button>
+      </div>
+    </form>
+    <p class="note">Ajouter un bien crée une demande de mise à jour, que vous validez avant qu'elle soit faite.</p>
+  </div>
+
+  <h2>Mes biens en ligne</h2>
+  <div id="biens"></div>
+
+  <h2>Mises à jour demandées</h2>
+  <div class="carte" id="majs"></div>
+  <p class="note">Un supplément est validé avec vous avant d'être fait.</p>
+</main>
+<div id="toast"></div>
+
+<script>
+const CLE='maquette-biens-v1';
+const DEMO=[
+ {ref:'A1',type:'Appartement',quartier:'Zenata',surface:78,prix:1250000,etage:3,criteres:['balcon','garage'],plan:'oui',actif:true},
+ {ref:'A2',type:'Appartement',quartier:'Maarif',surface:55,prix:880000,etage:5,criteres:['ascenseur'],plan:'non',actif:true},
+ {ref:'M1',type:'Magasin',quartier:'Bouskoura',surface:60,prix:1700000,etage:0,criteres:['vitrine','parking'],plan:'oui',actif:false}
+];
+let memoire=null;
+const stock={get(){try{return localStorage.getItem(CLE)}catch(e){return memoire}},set(v){try{localStorage.setItem(CLE,v)}catch(e){memoire=v}}};
+let biens=JSON.parse(stock.get()||'null')||DEMO;
+let majs=[
+ {txt:'Baisser le prix du bien A2',kind:'Petite mise à jour',fait:false},
+ {txt:'Ajouter le nouveau bien A3, avec plan et 3D',kind:'Nouveau bien complet',fait:false}
+];
+function sauver(){stock.set(JSON.stringify(biens))}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function fmt(n){return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')}
+function dessiner(){
+  const c=document.getElementById('biens');c.innerHTML='';
+  biens.forEach((b,i)=>{
+    const d=document.createElement('div');d.className='carte bien';
+    d.innerHTML=`<div style="width:64px;height:48px;border-radius:6px;background:#ddd;display:grid;place-items:center;font-size:12px;color:#666">${b.ref}</div>
+    <div><b>${b.type} ${b.surface} m², ${b.quartier}</b><div class="petit">${fmt(b.prix)} MAD · étage ${b.etage} · ${b.criteres.join(', ')||'sans critère'}</div>
+    <div class="petit">${b.plan==='oui'?'Plan et vue 3D':'Fiche seule'}</div></div>
+    <div style="display:grid;gap:6px;justify-items:end"><span class="etat ${b.actif?'':'off'}">${b.actif?'En ligne':'Hors ligne'}</span>
+    <button class="doux" data-i="${i}" data-act="modifier">Modifier</button><button class="doux" data-i="${i}" data-act="bascule">${b.actif?'Retirer':'Remettre en ligne'}</button></div>`;
+    c.appendChild(d);
+  });
+  const m=document.getElementById('majs');m.innerHTML='';
+  majs.forEach((x,i)=>{
+    const d=document.createElement('div');d.className='maj';
+    d.innerHTML=`<div>${x.txt}<div class="petit"><span class="pill">${x.kind}</span></div></div>
+    ${x.fait?'<span class="fait">Fait</span>':`<button class="doux" data-i="${i}" data-act="fait">Marquer fait</button>`}`;
+    m.appendChild(d);
+  });
+}
+document.getElementById('formulaire').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ref=document.getElementById('ref').value.trim();
+  
+  const b={ref,type:document.getElementById('type').value,quartier:document.getElementById('quartier').value.trim(),
+    surface:+document.getElementById('surface').value,prix:+document.getElementById('prix').value,
+    etage:+(document.getElementById('etage').value||0),
+    criteres:document.getElementById('criteres').value.split(',').map(s=>s.trim()).filter(Boolean),
+    plan:document.getElementById('plan').value,actif:true};
+  const k=biens.findIndex(x=>x.ref===ref);
+  if(k>=0){biens[k]=b;majs.push({txt:`Modifier le bien ${ref}, ${b.quartier}`,kind:'Petite mise à jour',fait:false});}else{biens.push(b);majs.push({txt:`Ajouter le bien ${ref}, ${b.quartier}`,kind:b.plan==='oui'?'Nouveau bien complet':'Nouveau bien, fiche seule',fait:false});}
+  sauver();dessiner();e.target.reset();document.getElementById('ref').readOnly=false;document.getElementById('submit').textContent='Ajouter le bien';toast('Enregistré dans la liste des mises à jour');
+});
+document.getElementById('annuler').addEventListener('click',()=>document.getElementById('formulaire').reset());
+document.body.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const i=+b.dataset.i;
+  if(b.dataset.act==='bascule'){biens[i].actif=!biens[i].actif;sauver();toast(biens[i].actif?'Bien remis en ligne':'Bien retiré du site')}
+  if(b.dataset.act==='modifier'){const x=biens[i];document.getElementById('ref').value=x.ref;document.getElementById('type').value=x.type;document.getElementById('quartier').value=x.quartier;document.getElementById('surface').value=x.surface;document.getElementById('prix').value=x.prix;document.getElementById('etage').value=x.etage;document.getElementById('criteres').value=x.criteres.join(', ');document.getElementById('plan').value=x.plan;document.getElementById('ref').readOnly=true;document.getElementById('submit').textContent='Enregistrer la modification';document.getElementById('ref').scrollIntoView();toast('Modifiez le bien puis enregistrez');return}
+  if(b.dataset.act==='fait'){majs[i].fait=true;toast('Mise à jour marquée faite')}
+  dessiner();
+});
+dessiner();
+</script>
+</body>
+</html>

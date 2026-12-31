@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site agence immo : la rue</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{color-scheme:light;display:grid;grid-template-rows:auto minmax(0,1fr);background:#fff;color:#12302c;font:600 16px/1.3 "Albert Sans",Arial,sans-serif}
+nav{display:flex;gap:6px;padding:6px max(4vw,12px);background:#fff;border-bottom:2px solid #12302c}
+button{font:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#12302c;color:#fff}button:focus-visible{outline:3px solid #c8102e;outline-offset:2px}
+#n{background:#c8102e;color:#fff;border-radius:999px;padding:1px 9px;margin-left:8px;font-size:14px}[hidden]{display:none!important}
+main{position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}iframe.off{visibility:hidden}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600&display=swap">
+</head>
+<body>
+<nav aria-label="Vues de la maquette"><button type="button" id="b-client" aria-pressed="true">Vue client</button><button type="button" id="b-agent" aria-pressed="false">Vue agent<span id="n" hidden></span></button></nav>
+<main><iframe id="client" src="site.html" title="Vue client : le site"></iframe><iframe id="agent" class="off" src="agent.html" title="Vue agent : les rendez-vous"></iframe></main>
+<script>
+{
+  const $ = i => document.getElementById(i); let n = 0;
+  const voir = v => { for (const k of ["client", "agent"]) { $(k).classList.toggle("off", k !== v); $("b-" + k).setAttribute("aria-pressed", k === v); } if (v === "agent") n = 0; $("n").hidden = !n; };
+  $("b-client").onclick = () => voir("client"); $("b-agent").onclick = () => voir("agent");
+  addEventListener("message", e => {
+    if (e.source !== $("client").contentWindow || !e.data || !e.data.maquette) return;
+    if (e.data.type === "agent") { voir("agent"); $("b-agent").focus(); return; }
+    $("agent").contentWindow.postMessage(e.data, "*"); n++; $("n").textContent = n + (n > 1 ? " nouveaux" : " nouveau"); $("n").hidden = false;
+  });
+}
+</script>
+</body>
+</html>

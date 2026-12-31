@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site agence immo : la rue</title>
+<meta name="description" content="Appartements et magasins à Casablanca, rangés selon votre budget.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600&family=Anybody:wdth,wght@75..150,500..900&display=swap">
+<style>
+:root{color-scheme:light;--ciel:#f5b52e;--sol:#1c3f3a;--fond:#fff;--champ:#fff;--encre:#12302c;--doux:#4a635f;--trait:#7d938f;--mer:#0f5a4e;--surmer:#fff;--taxi:#c8102e;--wa:#dff3e4}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.55 "Albert Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Anybody","Arial Black",sans-serif;font-stretch:125%;font-weight:800;line-height:1.06;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(30px,4.3vw,60px);max-width:17ch}h2{font-size:clamp(26px,3vw,42px)}h3{font-size:19px;line-height:1.25;letter-spacing:0}
+p{margin:0}a{color:var(--mer)}[hidden]{display:none!important}
+.bande{padding-inline:max(5vw,16px,calc((100vw - 1320px)/2))}
+.haut{background:var(--ciel)}
+header{padding-block:16px;display:flex;align-items:center;gap:6px 26px;flex-wrap:wrap}
+header b{font:800 20px "Anybody",Arial,sans-serif;font-stretch:125%;margin-right:auto}
+header button{font:600 16px "Albert Sans",Arial,sans-serif;min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:var(--sol);color:#fff;cursor:pointer}
+header a{color:var(--encre);min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.titre{padding-block:clamp(14px,2.4vw,34px) 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 48px;align-items:end}
+.reglage label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.reglage output{font:800 22px "Anybody",Arial,sans-serif;font-stretch:110%;color:#8f0a1f;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--taxi);cursor:pointer}
+.scene{--m:1.9px;position:relative;margin-top:26px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.scene::-webkit-scrollbar{display:none}
+.rue{position:relative;display:flex;align-items:flex-end;gap:0;height:clamp(330px,56vh,600px);width:max(100%,var(--total)*var(--m))}
+.immeuble{position:relative;flex:var(--large) 0 calc(var(--large)*var(--m));height:var(--haut);padding:0;border:0;border-radius:0;background:#cfd8d5;cursor:pointer;display:block;min-height:0;overflow:hidden;transition:filter .25s,opacity .25s}
+.immeuble,.trottoir div{max-width:calc(var(--large)*8px)}
+.immeuble.detoure{background:none}
+.immeuble.sans-photo{background:repeating-linear-gradient(0deg,transparent 0 22px,#2a5650 22px 46px),repeating-linear-gradient(90deg,#f5d58f 0 20px,#2a5650 20px 40px)}.immeuble.sans-photo img{display:none}
+.attente{min-height:clamp(330px,56vh,600px);display:grid;place-items:center;text-align:center;padding:24px;font-weight:600;flex:1}
+.immeuble img{width:100%;height:100%;object-fit:cover;display:block}
+.immeuble.hors{filter:grayscale(1) contrast(.75) brightness(1.15);opacity:.55}
+.immeuble[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:var(--taxi)}
+.immeuble:focus-visible{outline:4px solid var(--encre);outline-offset:-6px}
+.ligne{position:absolute;inset-inline:0;bottom:0;height:0;border-top:4px solid var(--taxi);z-index:2;pointer-events:none}
+.ligne::after{content:"";position:absolute;inset:-24px 0;pointer-events:auto;cursor:ns-resize;touch-action:none}
+.trottoir{background:var(--sol);color:#fff;display:flex;width:max(100%,var(--total)*var(--m))}
+.trottoir div{flex:var(--large) 0 calc(var(--large)*var(--m));padding:14px 12px 20px;font-size:15px;line-height:1.35}
+.trottoir strong{display:block;font-size:17px}.trottoir .hors{opacity:.6}
+.large-scene{width:100%}
+.barre{background:var(--sol);color:#fff;padding-block:0 26px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.barre .choix span{border-color:#7fa39c}.barre .choix input:checked+span{background:#fff;color:var(--sol);border-color:#fff}
+.fiche{padding-block:clamp(36px,5vw,76px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4.5vw,72px);align-items:center}
+.vues{display:grid;gap:14px}.cadre{position:relative;aspect-ratio:5/4;border-radius:0 90px 0 0;overflow:hidden;background:#fff}
+.cadre>img,.cadre>svg{width:100%;height:100%;object-fit:cover;display:block}.cadre>img.plan{object-fit:contain}.cadre.dessin{border:2px solid var(--encre)}
+.zone3d{position:absolute;inset:0;background:var(--ciel)}.zone3d canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.zone3d canvas:active{cursor:grabbing}
+.zone3d p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:600}
+.nom3d{position:absolute;left:0;top:0;background:#fff;color:var(--encre);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
+.onglets,.outils{display:flex;flex-wrap:wrap;gap:8px}.onglets button,.outils button{font:600 16px "Albert Sans",Arial,sans-serif;min-height:44px;padding:8px 18px;border:1.5px solid var(--trait);border-radius:999px;background:#fff;color:var(--encre);cursor:pointer}
+.onglets button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#fff}.outils button{padding:8px 15px;font-size:15px}
+.fiche .prix{font:800 clamp(24px,2.4vw,34px) "Anybody",Arial,sans-serif;font-stretch:110%;margin:18px 0 2px}
+.fiche dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;margin:22px 0 28px}.fiche dt{color:var(--doux)}.fiche dd{margin:0;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.contact{background:#e7efec;padding-block:clamp(36px,5vw,76px)}
+.contact>h2{max-width:22ch;margin-bottom:28px}
+.voies{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.voies h3{margin-bottom:6px}.voie-p{margin-bottom:20px;color:var(--doux)}
+.voie{background:var(--fond);padding:clamp(18px,2.6vw,34px)}
+.voie.wa{background:var(--sol);color:#fff;position:sticky;top:20px}button.bouton{border:0}.voie.wa .voie-p{color:#cfe0dc}
+.bulle{background:var(--wa);color:#12302c;border-radius:16px 16px 4px 16px;padding:14px 16px;margin:0 0 20px 8%;overflow-wrap:anywhere}
+.note{font-size:15px;margin-top:12px}
+form,.merci{background:var(--fond)}
+fieldset{border:0;padding:0;margin:0 0 18px}legend,label.t{display:block;font-weight:600;padding:0;margin-bottom:6px}
+.choix{display:flex;flex-wrap:wrap;gap:8px}.choix label{position:relative;cursor:pointer}
+.choix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choix span{display:flex;align-items:center;min-height:44px;padding:8px 18px;border:1.5px solid var(--trait);border-radius:999px}
+.choix input:checked+span{background:var(--mer);border-color:var(--mer);color:var(--surmer);font-weight:600}
+.choix input:focus-visible+span,.bouton:focus-visible,button:focus-visible,a:focus-visible,.zone:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--taxi);outline-offset:3px}
+.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.zone{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--trait);border-radius:4px;background:var(--champ);color:var(--encre)}
+.colle{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}.colle.tel{grid-template-columns:minmax(0,170px) minmax(0,1fr)}.large{grid-column:1/-1}
+.zone[aria-invalid=true]{border:2px solid var(--taxi)}
+.accord{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:15px;margin:4px 0 18px}.accord input{width:24px;height:24px;margin:0;accent-color:var(--mer)}
+.piege{position:absolute;left:-9999px}
+.bouton,#envoyer,.merci button{font:600 17px "Albert Sans",Arial,sans-serif;min-height:52px;padding:12px 24px;border:0;border-radius:999px;background:var(--taxi);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.bouton.vert{background:#0f5a4e}.voie.wa .bouton{background:#fff;color:var(--sol);width:100%}
+#envoyer{width:100%}button:disabled{opacity:.6;cursor:wait}
+.erreur{color:#a30d25;font-weight:600;margin-top:12px}.erreur:empty{display:none}.petit{font-size:14px;color:var(--doux)}
+.merci h2{font-size:28px;margin-bottom:10px}.merci ul{padding:0;margin:18px 0;list-style:none}.merci li{padding:12px 0;border-top:1px solid var(--trait)}
+footer{padding-block:32px;display:grid;gap:10px}footer details{font-size:14px}footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center}footer ul{margin:0;padding-left:18px}
+@media(max-width:900px){.titre,.fiche,.voies{grid-template-columns:minmax(0,1fr)}.voie.wa{position:static;order:-1}.rue{height:360px}.scene{--m:2.5px}}
+@media(max-width:480px){.colle.tel,.deux{grid-template-columns:minmax(0,1fr)}header .lien{display:none}.actions .bouton{width:100%}.nom3d{font-size:12px;padding:1px 7px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.immeuble{transition:none}}
+</style>
+</head>
+<body>
+<div class="haut">
+<header class="bande"><b data-agence></b><a class="lien" href="#rue">La rue</a><a class="lien" href="#contact-zone">Nous écrire</a><button type="button" id="wa-haut">WhatsApp</button></header>
+<div class="titre bande"><h1>Une rue de <span data-ville></span>, à&nbsp;la hauteur de votre budget</h1>
+<div class="reglage"><label for="curseur"><span>Votre budget</span><output id="montant" for="curseur"></output></label><input type="range" id="curseur" step="10000" aria-describedby="compte"><p>Plus l’immeuble est haut, plus le bien est cher. Plus il est large, plus il est grand. <span id="compte" aria-live="polite"></span></p></div></div>
+<div class="scene" id="rue" tabindex="-1"><div class="rue" id="immeubles"></div><div class="trottoir" id="trottoir"></div></div>
+</div>
+<div class="barre bande"><div class="choix" role="group" aria-label="Filtrer les biens"><label><input type="radio" name="filtre" value="" checked><span>Tous</span></label><label><input type="radio" name="filtre" value="Appartement"><span>Appartements</span></label><label><input type="radio" name="filtre" value="Magasin"><span>Magasins</span></label></div><p data-demo>Vraies photos de Casablanca. L’agence, les biens et les prix sont des exemples.</p></div>
+<main>
+<section class="fiche bande" id="fiche" aria-live="polite"></section>
+<section class="contact bande" id="contact-zone"><h2>Écrivez‑nous comme vous préférez</h2>
+<div class="voies"><div class="voie"><h3>Avec le formulaire</h3><p class="voie-p">Vous décrivez votre recherche une fois. Un agent revient vers vous avec des biens adaptés.</p>
+<form id="demande" novalidate>
+<fieldset><legend>Je cherche</legend><div class="choix">
+<label><input type="radio" name="type" id="type-a" value="Appartement" checked><span>Appartement</span></label>
+<label><input type="radio" name="type" id="type-m" value="Magasin"><span>Magasin</span></label></div></fieldset>
+<fieldset><legend>Pour</legend><div class="choix">
+<label><input type="radio" name="projet" id="projet-h" value="Habiter" checked><span id="projet-h-txt">Habiter</span></label>
+<label><input type="radio" name="projet" id="projet-i" value="Investir"><span>Investir</span></label></div></fieldset>
+<div class="deux">
+<fieldset><label class="t" for="quartier">Quartier</label><select class="zone" id="quartier"></select></fieldset>
+<fieldset><label class="t" for="budget">Budget maximum</label><div class="colle"><input class="zone" id="budget" inputmode="decimal" autocomplete="off" placeholder="1 300 000" aria-describedby="erreur"><select class="zone" id="devise" aria-label="Devise du budget"><option>MAD</option><option>€</option></select></div></fieldset>
+</div>
+<fieldset><legend>Critères importants</legend><div class="choix" id="crit-a"></div><div class="choix" id="crit-m" hidden></div></fieldset>
+<div class="deux">
+<fieldset class="large"><label class="t" for="nom">Votre nom</label><input class="zone" id="nom" autocomplete="name" maxlength="80" aria-describedby="erreur"></fieldset>
+<fieldset class="large"><label class="t" for="tel">Votre WhatsApp</label><div class="colle tel"><select class="zone" id="pays" aria-label="Indicatif du pays"><option value="212">Maroc +212</option><option value="33">France +33</option><option value="32">Belgique +32</option><option value="34">Espagne +34</option><option value="39">Italie +39</option><option value="49">Allemagne +49</option><option value="31">Pays-Bas +31</option><option value="1">Canada, USA +1</option><option value="">Autre (avec +)</option></select><input class="zone" id="tel" type="tel" autocomplete="tel" maxlength="24" aria-describedby="erreur"></div></fieldset>
+</div>
+<fieldset><label class="t" for="message">Une précision (facultatif)</label><textarea class="zone" id="message" rows="2" maxlength="600"></textarea></fieldset>
+<div class="piege" aria-hidden="true"><label for="site">Ne pas remplir</label><input id="site" tabindex="-1" autocomplete="off"></div>
+<div class="accord"><input type="checkbox" id="accord" aria-describedby="erreur"><label for="accord">J’accepte que <span data-agence></span> enregistre ces informations et me recontacte au sujet de ma recherche.</label></div>
+<button id="envoyer">Recevoir des biens adaptés</button>
+<p class="erreur" id="erreur" role="alert"></p>
+</form>
+<div class="merci" id="merci" tabindex="-1" hidden></div>
+</div>
+<aside class="voie wa" id="voie-wa"><h3>Sur WhatsApp</h3><p class="voie-p">Vous discutez tout de suite. Votre message est déjà écrit avec le bien choisi et votre budget.</p><p class="bulle" id="bulle"></p><a class="bouton" id="ouvrir-wa" href="#" target="_blank" rel="noopener">Ouvrir WhatsApp</a><p class="note" id="note-wa" role="status"></p></aside></div></section>
+</main>
+<footer class="bande"><b data-agence></b><p class="petit">Vos informations servent uniquement à traiter votre recherche. Pour les consulter, les corriger ou les supprimer, écrivez à <span id="contact"></span>.</p>
+<details id="credits"><summary>Crédits des photos</summary><ul></ul></details></footer>
+<script src="plans.js"></script>
+<script>
+// ====== À PERSONNALISER POUR CHAQUE AGENCE ======
+const CONFIG = {
+  agence: "Atlas Immo Casablanca",
+  ville: "Casablanca",
+  email: "contact@exemple.com",
+  // Numéro WhatsApp de l'agence, format international sans + ni espaces (ex : 212600000000).
+  // Vide = démonstration : les boutons ouvrent une conversation simulée.
+  whatsapp: "",
+  // Adresse Google Apps Script (…/exec) qui reçoit les demandes. Vide = démonstration : rien n'est envoyé.
+  webhook: "",
+  // true : les biens viennent de l'onglet Biens de la feuille Google (page « Mes biens » de la vue agent, mes-biens.gs installé).
+  // La liste « biens » plus bas (les exemples) est alors ignorée. false : le site affiche seulement cette liste. Sans webhook, elle sert de démonstration.
+  biensDeLaFeuille: true,
+  // Facultatif, pour les biens de la feuille : plan et vue 3D par référence, par exemple { A4: { plan: { … } } }. Mode d'emploi en haut de plans.js.
+  // On peut y mettre aussi planImage, et photo + facade, utilisées tant que le bien n'a pas de photo dans la feuille.
+  complements: {},
+  tauxEuro: 10.8, // approximatif
+  quartiers: ["Zenata", "Maarif", "Bouskoura"],
+  criteres: { Appartement: ["Balcon", "Garage", "Ascenseur", "Terrasse"], Magasin: ["Vitrine", "Parking", "Mezzanine", "Réserve"] },
+  // photo : fichier du dossier « photos ». facade (facultatif) : même immeuble détouré, sans le ciel, pour la rue.
+  // Sans « facade », la rue montre la photo entière. cadre : partie à garder dans la rue (gauche-droite, haut-bas).
+  // plan (facultatif) : en mètres, mode d’emploi en haut de plans.js. Il dessine le plan et la vue 3D.
+  // planImage (facultatif) : image d’un plan existant, par exemple "photos/plan-a1.webp". Elle remplace le plan dessiné.
+  // ref : la même référence que dans l’onglet Biens de la feuille Google.
+  // credit : à garder pour les photos libres, à supprimer pour les photos de l'agence.
+  biens: [
+    { ref: "A1", type: "Appartement", detail: "T3", surface: 78, quartier: "Zenata", prix: 1250000, livraison: "Livraison 2028", atouts: ["Balcon", "Garage", "Ascenseur"],
+      photo: "photos/t3-zenata.webp", facade: "photos/t3-zenata-facade.webp", cadre: "50% 0", alt: "Immeuble d’angle à rotonde, Casablanca",
+      credit: { texte: "Larbitex Larbi, Pexels", lien: "https://www.pexels.com/photo/urban-street-view-of-casablanca-architecture-38935157/" },
+      plan: { l: 10.4, p: 7.5, etages: 6, niveau: 3, balcon: [0, 4.6, 1.3],
+        pieces: [["Salon", 0, 0, 4.6, 3.9], ["Chambre 1", 4.6, 0, 3, 3.9], ["Chambre 2", 7.6, 0, 2.8, 3.9], ["Entrée", 0, 3.9, 10.4, 1.1], ["Cuisine", 0, 5, 3.4, 2.5], ["Salle de bains", 3.4, 5, 2.6, 2.5], ["WC", 6, 5, 1.2, 2.5], ["Rangement", 7.2, 5, 3.2, 2.5]],
+        ouvertures: [["entree", "v", 10.4, 4, .9], ["vitrine", "h", 0, .8, 2.8], ["fenetre", "h", 0, 5.3, 1.6], ["fenetre", "h", 0, 8.2, 1.6], ["passage", "h", 3.9, 1.4, 1.6], ["porte", "h", 3.9, 6.5, .85], ["porte", "h", 3.9, 7.8, .85], ["porte", "h", 5, 2.2, .85], ["porte", "h", 5, 4.9, .8], ["porte", "h", 5, 6.2, .75], ["porte", "h", 5, 7.5, .8], ["fenetre", "h", 7.5, 1, 1.3], ["fenetre", "h", 7.5, 4.3, .8]] } },
+    { ref: "A2", type: "Appartement", detail: "T2", surface: 55, quartier: "Zenata", prix: 880000, livraison: "Livraison 2027", atouts: ["Balcon", "Garage"],
+      photo: "photos/t2-zenata.webp", facade: "photos/t2-zenata-facade.webp", cadre: "0 0", alt: "Façade blanche avec balcons, Casablanca",
+      credit: { texte: "Zineb Dehbi, Pexels", lien: "https://www.pexels.com/photo/modern-apartment-facade-in-casablanca-morocco-37787977/" },
+      plan: { l: 8.8, p: 6.25, etages: 4, niveau: 2, balcon: [0, 5.2, 1.2],
+        pieces: [["Salon", 0, 0, 5.2, 3.65], ["Chambre", 5.2, 0, 3.6, 3.65], ["Cuisine", 0, 3.65, 3, 2.6], ["Entrée", 3, 3.65, 3.2, 2.6], ["Salle de bains", 6.2, 3.65, 2.6, 2.6]],
+        ouvertures: [["entree", "h", 6.25, 4.1, .9], ["vitrine", "h", 0, 1.2, 2.8], ["fenetre", "h", 0, 6.2, 1.6], ["passage", "h", 3.65, 3.3, 1.4], ["porte", "h", 3.65, 5.3, .8], ["porte", "v", 3, 4, .8], ["porte", "v", 6.2, 4.1, .8], ["fenetre", "h", 6.25, .8, 1.3], ["fenetre", "h", 6.25, 7.2, .8]] } },
+    { ref: "M1", type: "Magasin", detail: "Rez-de-chaussée", surface: 60, quartier: "Zenata", prix: 1280000, livraison: "Livraison 2027", atouts: ["Vitrine", "Mezzanine", "Parking"],
+      photo: "photos/magasin-tour.webp", facade: "photos/magasin-tour-facade.webp", cadre: "85% 0", alt: "Grand immeuble moderne à bandeaux blancs, Casablanca",
+      credit: { texte: "Karima AG, Pexels", lien: "https://www.pexels.com/photo/white-and-blue-concrete-building-under-the-blue-sky-5866468/" },
+      plan: { l: 7.5, p: 8, etages: 9, niveau: 0,
+        pieces: [["Surface de vente", 0, 0, 7.5, 5.6], ["Réserve", 0, 5.6, 4.6, 2.4], ["WC", 4.6, 5.6, 1.5, 2.4], ["Escalier", 6.1, 5.6, 1.4, 2.4]],
+        ouvertures: [["vitrine", "h", 0, .3, 2.7], ["entree", "h", 0, 3.2, 1.1], ["vitrine", "h", 0, 4.5, 2.7], ["porte", "h", 5.6, 2, .9], ["porte", "h", 5.6, 4.9, .8], ["passage", "h", 5.6, 6.3, 1]] } },
+    { ref: "A3", type: "Appartement", detail: "T3", surface: 90, quartier: "Maarif", prix: 1700000, livraison: "Disponible", atouts: ["Balcon", "Ascenseur"],
+      photo: "photos/t3-maarif.webp", facade: "photos/t3-maarif-facade.webp", cadre: "100% 0", alt: "Façade blanche aux fenêtres régulières, Casablanca",
+      credit: { texte: "Photo de Casablanca, Pexels", lien: "https://www.pexels.com/photo/modern-street-scene-in-casablanca-morocco-32666945/" },
+      plan: { l: 11.25, p: 8, etages: 5, niveau: 4, balcon: [0, 5.25, 1.4],
+        pieces: [["Salon", 0, 0, 5.25, 4.2], ["Chambre 1", 5.25, 0, 3.1, 4.2], ["Chambre 2", 8.35, 0, 2.9, 4.2], ["Entrée", 0, 4.2, 11.25, 1.2], ["Cuisine", 0, 5.4, 4, 2.6], ["Salle de bains", 4, 5.4, 2.6, 2.6], ["Douche", 6.6, 5.4, 1.9, 2.6], ["Rangement", 8.5, 5.4, 2.75, 2.6]],
+        ouvertures: [["entree", "v", 11.25, 4.35, .9], ["vitrine", "h", 0, 1, 3.2], ["fenetre", "h", 0, 6, 1.6], ["fenetre", "h", 0, 9, 1.6], ["passage", "h", 4.2, 1.6, 1.8], ["porte", "h", 4.2, 7.2, .85], ["porte", "h", 4.2, 8.55, .85], ["porte", "h", 5.4, 2.7, .85], ["porte", "h", 5.4, 5.5, .8], ["porte", "h", 5.4, 7, .8], ["porte", "h", 5.4, 8.8, .8], ["fenetre", "h", 8, 1.2, 1.4], ["fenetre", "h", 8, 4.9, .8]] } },
+    { ref: "M2", type: "Magasin", detail: "Angle de rue", surface: 45, quartier: "Zenata", prix: 1150000, livraison: "Disponible", atouts: ["Vitrine", "Parking"],
+      photo: "photos/magasin-angle.webp", facade: "photos/magasin-angle-facade.webp", cadre: "0 0", alt: "Immeuble ancien à galerie ajourée, Casablanca",
+      credit: { texte: "Abdel Razak, Pexels", lien: "https://www.pexels.com/photo/vintage-building-with-terrace-19280616/" },
+      plan: { l: 7.5, p: 6, etages: 4, niveau: 0,
+        pieces: [["Surface de vente", 0, 0, 7.5, 4.3], ["Réserve", 0, 4.3, 5.4, 1.7], ["WC", 5.4, 4.3, 2.1, 1.7]],
+        ouvertures: [["entree", "h", 0, .4, 1.1], ["vitrine", "h", 0, 1.8, 2.5], ["vitrine", "h", 0, 4.6, 2.5], ["vitrine", "v", 7.5, .4, 2.6], ["porte", "h", 4.3, 2, .9], ["porte", "h", 4.3, 5.7, .8]] } }
+  ]
+};
+// ================================================
+{
+const $ = i => document.getElementById(i);
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const prix = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0MAD";
+const nomBien = b => `${b.type} ${b.detail}, ${String(b.surface).replace(".", ",")} m²`;
+const coche = n => document.querySelector(`input[name=${n}]:checked`).value;
+const lienWa = txt => "https://wa.me/" + CONFIG.whatsapp + (txt ? "?text=" + encodeURIComponent(txt) : "");
+document.querySelectorAll("[data-agence]").forEach(e => e.textContent = CONFIG.agence);
+document.querySelectorAll("[data-ville]").forEach(e => e.textContent = CONFIG.ville);
+document.querySelectorAll("[data-demo]").forEach(e => e.hidden = !!CONFIG.webhook);
+$("contact").textContent = CONFIG.email;
+if (CONFIG.webhook) document.title = `${CONFIG.agence} : appartements et magasins à ${CONFIG.ville}`;
+for (const [type, id] of [["Appartement", "crit-a"], ["Magasin", "crit-m"]])
+  $(id).append(...CONFIG.criteres[type].map((c, i) => { const l = el("label"), n = el("input"); n.type = "checkbox"; n.id = id + "-" + i; n.value = c; l.append(n, el("span", c)); return l; }));
+
+// ---- La rue : hauteur = prix, largeur = surface, ligne rouge = budget
+let sommet = 1, budgetRue = 0, choisi = null, interet = false;
+const ligne = el("div", "", "ligne");
+
+function dessinerRue() {
+  const f = coche("filtre"), biens = CONFIG.biens.filter(b => !f || b.type === f);
+  $("rue").style.setProperty("--total", biens.reduce((n, b) => n + b.surface, 0));
+  $("immeubles").replaceChildren(ligne, ...biens.map(b => {
+    const k = el("button", "", "immeuble" + (b.facade ? " detoure" : b.photo ? "" : " sans-photo")), i = el("img");
+    k.type = "button"; k.style.setProperty("--large", b.surface); k.style.setProperty("--haut", b.prix / sommet * 100 + "%"); k.dataset.prix = b.prix; k.dataset.ref = b.ref;
+    k.setAttribute("aria-label", `${nomBien(b)}, ${b.quartier}, ${prix(b.prix)}`); k.setAttribute("aria-pressed", b === choisi);
+    poserPhoto(i, b, b.facade); i.alt = ""; i.draggable = false; i.style.objectPosition = b.cadre || "50% 50%"; k.append(i);
+    k.onclick = () => choisir(CONFIG.biens.indexOf(b), true); return k;
+  }));
+  $("trottoir").replaceChildren(...biens.map(b => {
+    const d = el("div"); d.style.setProperty("--large", b.surface); d.dataset.prix = b.prix;
+    d.append(el("strong", `${b.type} ${b.detail}`), el("span", `${b.quartier}, ${String(b.surface).replace(".", ",")} m²`), el("br"), el("span", prix(b.prix))); return d;
+  }));
+  poserBudget(budgetRue);
+}
+function poserBudget(n) {
+  budgetRue = Math.min(Number($("curseur").max), Math.max(Number($("curseur").min), Math.round(n / 10000) * 10000));
+  $("curseur").value = budgetRue; $("montant").textContent = prix(budgetRue); $("curseur").setAttribute("aria-valuetext", prix(budgetRue));
+  ligne.style.bottom = Math.min(budgetRue / sommet * 100, 100) + "%";
+  const tous = [...document.querySelectorAll(".immeuble")];
+  document.querySelectorAll("[data-prix]").forEach(e => e.classList.toggle("hors", Number(e.dataset.prix) > budgetRue));
+  const n1 = tous.filter(e => !e.classList.contains("hors")).length;
+  $("compte").textContent = n1 ? `${n1} bien${n1 > 1 ? "s" : ""} sur ${tous.length} dans ce budget.` : "Aucun bien dans ce budget pour l’instant.";
+  $("budget").value = prix(budgetRue).replace(/\u00a0MAD$/, "").replace(/\u00a0/g, " "); $("devise").value = "MAD"; $("budget").dataset.auto = $("budget").value;
+}
+$("curseur").addEventListener("input", e => { poserBudget(Number(e.target.value)); apercu(); });
+ligne.addEventListener("pointerdown", e => { ligne.setPointerCapture(e.pointerId); e.preventDefault(); });
+ligne.addEventListener("pointermove", e => {
+  if (!ligne.hasPointerCapture(e.pointerId)) return;
+  const r = $("immeubles").getBoundingClientRect(); poserBudget((r.bottom - e.clientY) / r.height * sommet); apercu();
+});
+document.querySelectorAll("input[name=filtre]").forEach(e => e.addEventListener("change", dessinerRue));
+
+function choisir(i, clic) {
+  const b = choisi = CONFIG.biens[i]; interet = false;
+  document.querySelectorAll(".immeuble").forEach(k => k.setAttribute("aria-pressed", k.dataset.ref === b.ref));
+  const t = el("div"), dl = el("dl"), a = el("div", "", "actions");
+  for (const [x, y] of [["Quartier", b.quartier], ["Surface", String(b.surface).replace(".", ",") + " m²"], ...(b.plan ? [["Étage", b.plan.niveau ? `${b.plan.niveau}${b.plan.niveau === 1 ? "er" : "e"} sur ${b.plan.etages}` : "Rez-de-chaussée"]] : typeof b.etage === "number" ? [["Étage", b.etage ? b.etage + (b.etage === 1 ? "er" : "e") : "Rez-de-chaussée"]] : []), ["Disponibilité", b.livraison], ["Atouts", b.atouts.join(", ")]].filter(x => x[1])) dl.append(el("dt", x), el("dd", y));
+  const f = el("button", "Demander ce bien", "bouton"), w = el("button", "En parler sur WhatsApp", "bouton vert"); f.type = w.type = "button";
+  const preparer = () => {
+    interet = true; $(b.type === "Magasin" ? "type-m" : "type-a").checked = true; majType();
+    if ([...$("quartier").options].some(o => o.value === b.quartier)) $("quartier").value = b.quartier;
+    $("message").value = `Je suis intéressé par : ${nomBien(b)}, ${b.quartier}.`;
+    $("merci").hidden = true; $("demande").hidden = false; apercu();
+  };
+  f.onclick = () => { preparer(); $("contact-zone").scrollIntoView(); $("nom").focus({ preventScroll: true }); };
+  w.onclick = () => { preparer(); ouvrirWhatsApp(b); };
+  a.append(f, w);
+  t.append(el("h2", `${b.type} ${b.detail} à ${b.quartier}`), el("p", prix(b.prix), "prix"), el("p", `environ ${String(Math.round(b.prix / CONFIG.tauxEuro / 1000) * 1000).replace(/\B(?=(\d{3})+$)/g, "\u00a0")} €`, "petit"), dl, a);
+  $("fiche").replaceChildren(vues(b), t);
+  if (clic && $("fiche").getBoundingClientRect().top > innerHeight * .75) $("fiche").scrollIntoView({ block: "nearest" });
+}
+// ---- Photo, plan et 3D d'un bien
+let maquette3d = null, vueOuverte = 0;
+function vues(b) {
+  if (maquette3d) { maquette3d.fermer(); maquette3d = null; }
+  const z = el("div", "", "vues"), cadre = el("div", "", "cadre"), onglets = el("div", "", "onglets"), outils = el("div", "", "outils"), note = el("p", "", "petit");
+  onglets.setAttribute("role", "group"); onglets.setAttribute("aria-label", "Voir le bien"); note.setAttribute("role", "status");
+  const montrer = async v => {
+    const n = ++vueOuverte; if (maquette3d) { maquette3d.fermer(); maquette3d = null; }
+    for (const k of onglets.children) k.setAttribute("aria-pressed", k.dataset.vue === v);
+    outils.replaceChildren(); cadre.className = "cadre"; note.textContent = "";
+    if (v === "photo") { if (!b.photo) { const z = el("div", "", "zone3d"); z.append(el("p", "Photo à venir")); return cadre.replaceChildren(z); } const i = el("img"); poserPhoto(i, b); i.alt = b.alt || nomBien(b); return cadre.replaceChildren(i); }
+    note.textContent = "Plan, volumes et meubles indicatifs, sans valeur contractuelle.";
+    if (v === "plan") {
+      if (b.planImage) { const i = el("img", "", "plan"); i.src = b.planImage; i.alt = "Plan : " + nomBien(b); cadre.replaceChildren(i); } else cadre.innerHTML = Plans.dessiner(b.plan, nomBien(b));
+      return cadre.classList.add("dessin");
+    }
+    const d3 = el("div", "", "zone3d"); d3.append(el("p", "La maquette se prépare…")); cadre.replaceChildren(d3);
+    try {
+      const m = await Plans.vue3D(d3, b.plan, v === "3d" ? "bien" : "immeuble");
+      if (n !== vueOuverte) return m.fermer();
+      maquette3d = m;
+      d3.querySelector("canvas").setAttribute("aria-label", v === "3d" ? "Maquette 3D : " + nomBien(b) : "Immeuble en 3D, le bien est en rouge"); d3.querySelector("canvas").setAttribute("role", "img");
+      for (const [nom, aide, f] of [["Tourner à gauche", "", () => m.bouger(-.4, 0)], ["Tourner à droite", "", () => m.bouger(.4, 0)], ["+", "Rapprocher", () => m.bouger(0, 0, .85)], ["−", "Éloigner", () => m.bouger(0, 0, 1.18)], ...(v === "3d" ? [["Vue de dessus", "", m.dessus]] : []), ["Vue de départ", "", m.debut]]) { const k = el("button", nom); k.type = "button"; if (aide) k.setAttribute("aria-label", aide); k.onclick = f; outils.append(k); }
+      note.textContent = (v === "3d" ? "Faites glisser pour tourner autour du bien. " : "Le bien est en rouge. Faites glisser pour tourner. ") + "Volumes et meubles indicatifs, sans valeur contractuelle.";
+    } catch (e) { console.error(e); if (n === vueOuverte) d3.replaceChildren(el("p", "La vue 3D ne s’affiche pas sur cet appareil. Le plan reste disponible.")); }
+  };
+  for (const [v, nom] of [["photo", "Photo"], ...(b.plan || b.planImage ? [["plan", "Plan"]] : []), ...(b.plan ? [["3d", "Vue 3D"], ["immeuble", "Dans l’immeuble"]] : [])]) { const k = el("button", nom); k.type = "button"; k.dataset.vue = v; k.onclick = () => montrer(v); onglets.append(k); }
+  if (onglets.children.length > 1) z.append(onglets);
+  z.append(cadre, outils, note); montrer("photo"); return z;
+}
+
+// ---- WhatsApp : vrai lien si CONFIG.whatsapp est rempli, conversation simulée sinon
+const cadreMaquette = window.parent !== window;
+const signaler = m => { if (cadreMaquette && !CONFIG.webhook) window.parent.postMessage({ maquette: 1, ...m }, "*"); }; // vers la maquette seulement
+let simulation;
+const chargerSimulation = () => simulation ||= new Promise((ok, non) => { const c = el("script"); c.src = "demo-whatsapp.js"; c.onload = () => ok(DemoWhatsApp); c.onerror = () => { simulation = null; non(new Error("demo-whatsapp.js")); }; document.head.append(c); });
+async function ouvrirWhatsApp(b) {
+  apercu();
+  if (CONFIG.whatsapp) return void window.open($("ouvrir-wa").href, "_blank", "noopener");
+  const budget = montant($("budget").value) * ($("devise").value === "€" ? CONFIG.tauxEuro : 1), type = coche("type"), quartier = $("quartier").value;
+  try {
+    (await chargerSimulation()).ouvrir({
+      agence: CONFIG.agence, texte: $("bulle").textContent, bien: b, prix, nomBien, client: $("nom").value.trim() || "Client de la démo", numero: numero() || "+33600000000",
+      recherche: `${type}, ${coche("projet").toLowerCase()}, ${quartier === "Peu importe" ? "quartier libre" : quartier}, ${$("budget").value} ${$("devise").value}`,
+      biens: () => { const l = CONFIG.biens.filter(x => x.type === type && x.prix <= budget), ici = l.filter(x => x.quartier === quartier); return (ici.length ? ici : l).slice(0, 3); },
+      surRdv: rdv => signaler({ type: "rdv", rdv }), voirAgent: cadreMaquette ? () => signaler({ type: "agent" }) : null
+    });
+  } catch (e) { console.error(e); $("note-wa").textContent = "La démonstration ne s’est pas chargée. Rechargez la page."; $("voie-wa").scrollIntoView(); }
+}
+$("wa-haut").onclick = () => ouvrirWhatsApp(null);
+function apercu() {
+  const m = $("message").value.trim(), q = $("quartier").value;
+  const crit = [...document.querySelectorAll((coche("type") === "Magasin" ? "#crit-m" : "#crit-a") + " input:checked")].map(c => c.value.toLowerCase());
+  const txt = `Bonjour, je cherche ${coche("type") === "Magasin" ? "un magasin" : "un appartement"}${q === "Peu importe" ? ` à ${CONFIG.ville}` : ` à ${q}`}, budget ${$("budget").value || "à définir"} ${$("devise").value}${crit.length ? ", avec " + crit.join(", ") : ""}.${m ? " " + m : ""}`;
+  $("bulle").textContent = txt; $("ouvrir-wa").href = CONFIG.whatsapp ? lienWa(txt) : "#contact-zone";
+}
+$("ouvrir-wa").addEventListener("click", e => { if (!CONFIG.whatsapp) { e.preventDefault(); ouvrirWhatsApp(interet ? choisi : null); } });
+$("demande").addEventListener("input", apercu); $("demande").addEventListener("change", apercu);
+function crediter() {
+const vus = CONFIG.biens.filter((b, i, t) => b.credit && t.findIndex(x => x.photo === b.photo) === i);
+$("credits").hidden = !vus.length;
+$("credits").querySelector("ul").replaceChildren(...vus.map(b => { const l = el("li"), a = el("a", b.credit.texte); a.href = b.credit.lien; a.target = "_blank"; a.rel = "noopener"; l.append(a); return l; }));
+}
+
+function majType() {
+  const m = coche("type") === "Magasin";
+  $("crit-a").hidden = m; $("crit-m").hidden = !m;
+  $("projet-h").value = $("projet-h-txt").textContent = m ? "Mon activité" : "Habiter";
+}
+document.querySelectorAll("input[name=type]").forEach(e => e.addEventListener("change", majType));
+
+function montant(s) {
+  const x = s.toLowerCase().replace(/[\s\u00a0\u202f]/g, "").replace(/[.,](?=\d{3}(?!\d))/g, "").replace(",", ".");
+  const m = x.match(/^(\d+(?:\.\d+)?)(millions?|m|k)?(?:mad|dhs?|€|euros?|eur)?$/);
+  if (!m) return 0;
+  return Number(m[1]) * (!m[2] ? 1 : m[2] === "k" ? 1e3 : 1e6);
+}
+function numero() {
+  const brut = $("tel").value.trim();
+  if (/[^\d\s().+-]/.test(brut)) return "";
+  let d = brut.replace(/\D/g, "");
+  if (brut.startsWith("+")) { /* déjà complet */ }
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if ($("pays").value) d = $("pays").value + d.replace(/^0/, "");
+  else return "";
+  d = d.replace(/^(212|33|32|34|49|31)0/, "$1");
+  return d.length >= 10 && d.length <= 15 ? "+" + d : "";
+}
+function erreur(txt, champ) {
+  document.querySelectorAll("[aria-invalid]").forEach(e => e.removeAttribute("aria-invalid"));
+  $("erreur").textContent = txt;
+  if (champ) { $(champ).setAttribute("aria-invalid", "true"); $(champ).focus(); }
+}
+function adaptes(d) {
+  const max = d.devise === "€" ? d.budget * CONFIG.tauxEuro : d.budget;
+  const n = b => d.criteres.filter(c => b.atouts.includes(c)).length;
+  const ok = CONFIG.biens.filter(b => b.type === d.type && b.prix <= max).sort((a, b) => n(b) - n(a));
+  const ici = d.quartier === "Peu importe" ? ok : ok.filter(b => b.quartier === d.quartier);
+  return { biens: (ici.length ? ici : ok).slice(0, 3), ailleurs: !ici.length && ok.length > 0 };
+}
+function remercier(d) {
+  const { biens, ailleurs } = adaptes(d), z = $("merci"), demo = !CONFIG.webhook;
+  z.replaceChildren(el("h2", `Merci ${d.nom}`),
+    el("p", demo ? "Démonstration : votre demande n’a pas été envoyée. Voici ce que verrait un client." : "Votre demande est enregistrée. Un agent vous recontacte sur WhatsApp."));
+  const s = el("p", !biens.length ? "Aucun bien de la page ne correspond à ce budget pour l’instant. Un agent cherchera d’autres possibilités."
+    : ailleurs ? `Rien à ${d.quartier} dans ce budget, mais voici des biens dans d’autres quartiers :` : "Biens à regarder en premier :");
+  s.style.marginTop = "14px"; z.append(s);
+  if (biens.length) {
+    const u = el("ul");
+    for (const b of biens) {
+      const l = el("li"), sans = d.criteres.filter(c => !b.atouts.includes(c));
+      l.append(el("h3", nomBien(b)), el("p", [b.quartier, prix(b.prix), b.livraison].filter(Boolean).join(" · ")), el("p", b.atouts.join(", ") + (sans.length ? " (sans " + sans.join(", ").toLowerCase() + ")" : "")));
+      u.append(l);
+    }
+    z.append(u);
+  }
+  if (CONFIG.whatsapp) {
+    const a = el("a", "Continuer sur WhatsApp", "bouton");
+    a.href = lienWa(`Bonjour, je suis ${d.nom}. Je cherche : ${d.type}, ${d.projet.toLowerCase()}, quartier ${d.quartier}, budget ${d.budget} ${d.devise}${d.criteres.length ? ", " + d.criteres.join(", ") : ""}.`);
+    a.target = "_blank"; a.rel = "noopener"; a.style.marginTop = "14px"; z.append(a);
+  }
+  const n = el("button", "Faire une autre demande"); n.type = "button"; n.style.cssText = "margin-top:14px;background:none;color:var(--mer);border:1.5px solid var(--mer)";
+  n.onclick = () => { z.hidden = true; $("demande").hidden = false; $("budget").focus(); };
+  z.append(el("div")); z.lastChild.append(n);
+  $("demande").hidden = true; z.hidden = false; z.focus({ preventScroll: true }); $("contact-zone").scrollIntoView();
+}
+$("demande").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("site").value) return; // champ piège rempli : robot
+  const budget = montant($("budget").value), tel = numero(), nom = $("nom").value.trim();
+  if (budget < 1000) return erreur("Indiquez un budget, par exemple 1 300 000.", "budget");
+  if (!nom) return erreur("Indiquez votre nom.", "nom");
+  if (!tel) return erreur($("pays").value ? "Vérifiez votre numéro WhatsApp et le pays choisi." : "Écrivez votre numéro complet, avec le + et l’indicatif.", "tel");
+  if (!$("accord").checked) return erreur("Cochez la case pour que l’agence puisse vous recontacter.", "accord");
+  erreur("");
+  const d = { nom, whatsapp: tel, type: coche("type"), projet: coche("projet"), quartier: $("quartier").value, budget, devise: $("devise").value,
+    criteres: [...document.querySelectorAll((coche("type") === "Magasin" ? "#crit-m" : "#crit-a") + " input:checked")].map(c => c.value),
+    message: $("message").value.trim(), accord: true, origine: "Formulaire", site: "" };
+  $("envoyer").disabled = true; $("envoyer").textContent = "Envoi en cours…";
+  try {
+    if (CONFIG.webhook) {
+      // Google Apps Script refuse la demande préalable du navigateur (CORS) qu'entraîne le type application/json.
+      const type = CONFIG.webhook.startsWith("https://script.google.com/") ? "text/plain" : "application/json";
+      const r = await fetch(CONFIG.webhook, { method: "POST", headers: { "Content-Type": type }, body: JSON.stringify(d), signal: AbortSignal.timeout(30000) });
+      if (!r.ok || (await r.json()).ok !== true) throw new Error("Demande refusée, HTTP " + r.status);
+    }
+    signaler({ type: "demande", demande: { client: d.nom, whatsapp: d.whatsapp, resume: `${d.type}, ${d.projet.toLowerCase()}, ${d.quartier === "Peu importe" ? "quartier libre" : d.quartier}, ${$("budget").value} ${d.devise}${d.criteres.length ? ", avec " + d.criteres.join(", ").toLowerCase() : ""}`, message: d.message } });
+    remercier(d); $("demande").reset(); majType(); poserBudget(budgetRue); apercu();
+  } catch (err) {
+    console.error(err);
+    erreur("L’envoi n’a pas abouti. Vos réponses sont conservées : réessayez dans un instant" + (CONFIG.whatsapp ? `, ou écrivez-nous sur WhatsApp au +${CONFIG.whatsapp}.` : "."));
+  } finally { $("envoyer").disabled = false; $("envoyer").textContent = "Recevoir des biens adaptés"; }
+});
+// ---- Les biens : ceux de la feuille Google, ou ceux de CONFIG
+// L'image vient de Google Drive. Si elle ne se charge pas, le script Google l'envoie lui-même.
+function poserPhoto(i, b, facade) {
+  if (!facade && !b.photo) return;
+  if (b.photoFeuille) i.onerror = async () => {
+    i.onerror = null;
+    try {
+      b.secours ||= fetch(`${CONFIG.webhook}?photo=${encodeURIComponent(b.ref)}`, { signal: AbortSignal.timeout(30000) }).then(r => r.json());
+      const d = await b.secours; if (d.ok && /^data:image\/(jpeg|png|webp);base64,/.test(d.image)) i.src = b.photo = d.image; else i.remove();
+    } catch (e) { console.error(e); b.secours = null; i.remove(); }
+  };
+  i.src = facade || b.photo;
+}
+function poserBiens(liste) {
+  CONFIG.biens = liste;
+  const quartier = $("quartier").value, prixs = liste.map(b => b.prix);
+  $("quartier").replaceChildren(...["Peu importe", ...new Set([...CONFIG.quartiers, ...liste.map(b => b.quartier)])].map(q => new Option(q, q)));
+  if (quartier) $("quartier").value = quartier;
+  sommet = liste.length ? Math.max(...prixs) * 1.12 : 2000000;
+  $("curseur").min = Math.floor((liste.length ? Math.min(...prixs) : 250000) * .8 / 10000) * 10000; $("curseur").max = Math.ceil(sommet / 10000) * 10000;
+  budgetRue = Math.max(Math.round(sommet * .7 / 10000), liste.length ? Math.ceil(Math.min(...prixs) / 10000) : 0) * 10000; // au moins un bien dans le budget de départ
+  crediter(); majType(); dessinerRue(); $("fiche").hidden = !liste.length;
+  if (liste.length) choisir(0, false); else attente("Aucun bien en ligne pour l’instant. Décrivez votre recherche, un agent vous répond.");
+  apercu();
+}
+function attente(txt) { $("immeubles").replaceChildren(el("p", txt, "attente")); $("trottoir").replaceChildren(); $("compte").textContent = ""; }
+async function chargerBiens() {
+  const plus = new Map(Object.entries(CONFIG.complements || {}).map(([ref, c]) => [ref.toUpperCase(), c]));
+  poserBiens([]); attente("Les biens arrivent…");
+  for (let essai = 0; ; essai++) try {
+    const r = await fetch(CONFIG.webhook + "?biens=1", { signal: AbortSignal.timeout(20000) }), d = await r.json();
+    if (d.ok !== true || !Array.isArray(d.biens)) throw new Error("Réponse inattendue du script Google");
+    const saisi = ["nom", "tel", "message"].some(i => $(i).value) || $("budget").value !== $("budget").dataset.auto, budget = $("budget").value, devise = $("devise").value;
+    poserBiens(d.biens.map(({ photo, ...b }) => {
+      const p = plus.get(b.ref.toUpperCase()) || {}, fixe = photo ? { photo: `https://lh3.googleusercontent.com/d/${encodeURIComponent(photo)}=w1400`, photoFeuille: true } : { photo: p.photo, facade: p.facade, cadre: p.cadre, alt: p.alt, credit: p.credit };
+      const plan = p.plan && { ...p.plan, niveau: typeof b.etage === "number" && b.etage <= p.plan.etages ? b.etage : p.plan.niveau };
+      return { ...b, plan, planImage: p.planImage, ...fixe };
+    }));
+    if (saisi) { $("budget").value = budget; $("devise").value = devise; apercu(); } // le client a déjà commencé à écrire
+    return;
+  } catch (e) { console.error(e); if (essai) return attente("Les biens ne s’affichent pas pour l’instant. Décrivez votre recherche ci-dessous, un agent vous répond."); }
+}
+if (CONFIG.webhook && CONFIG.biensDeLaFeuille) chargerBiens(); else poserBiens(CONFIG.biens);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(e.id&&e.id!=='site')was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
