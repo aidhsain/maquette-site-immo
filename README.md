@@ -11,3 +11,5 @@ Photos : Pexels, auteurs crédités dans la page. 3D : three.js (licence MIT, `t
 `messagerie/` contient une maquette à part, qui ne montre que la messagerie WhatsApp : téléphone du client et écran de l’agence. Tout y est simulé, aucun message ne part.
 
 `robot/` contient une maquette à part du robot WhatsApp à boutons : conversation du client, fiche, agenda et email de l’agence. Tout y est simulé.
+
+Darija : dans les trois maquettes, le client peut écrire en darija, en lettres latines ou arabes. `darija.js` contient le vocabulaire et les réponses du robot. Ce fichier est fabriqué à partir du robot, il ne se modifie pas à la main.

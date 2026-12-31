@@ -295,7 +295,7 @@ function vues(b) {
 const cadreMaquette = window.parent !== window;
 const signaler = m => { if (cadreMaquette && !CONFIG.webhook) window.parent.postMessage({ maquette: 1, ...m }, "*"); }; // vers la maquette seulement
 let simulation;
-const chargerSimulation = () => simulation ||= new Promise((ok, non) => { const c = el("script"); c.src = "demo-whatsapp.js"; c.onload = () => ok(DemoWhatsApp); c.onerror = () => { simulation = null; non(new Error("demo-whatsapp.js")); }; document.head.append(c); });
+const chargerSimulation = () => simulation ||= new Promise((ok, non) => { const charger = (src, suite) => { const c = el("script"); c.src = src; c.onload = suite; c.onerror = () => { simulation = null; non(new Error(src)); }; document.head.append(c); }; charger("darija.js", () => charger("demo-whatsapp.js", () => ok(DemoWhatsApp))); });
 // Un vrai lien, pas window.open : les navigateurs intégrés et les pages affichées dans un cadre bloquent les fenêtres ouvertes par script.
 function versWhatsApp(nom, classe, b, avant) {
   const a = el(CONFIG.whatsapp ? "a" : "button", nom, classe);
@@ -310,7 +310,8 @@ async function ouvrirWhatsApp(b) {
     (await chargerSimulation()).ouvrir({
       agence: CONFIG.agence, texte: $("bulle").textContent, bien: b, prix, nomBien, client: $("nom").value.trim() || "Client de la démo", numero: numero() || "+33600000000",
       recherche: `${type}, ${coche("projet").toLowerCase()}, ${quartier === "Peu importe" ? "quartier libre" : quartier}, ${$("budget").value} ${$("devise").value}`,
-      biens: () => { const l = CONFIG.biens.filter(x => x.type === type && x.prix <= budget), ici = l.filter(x => x.quartier === quartier); return (ici.length ? ici : l).slice(0, 3); },
+      quartiers: [...new Set(CONFIG.biens.map(x => x.quartier))],
+      biens: v => { const m = v.budget ? v.budget.n * (v.budget.euro ? CONFIG.tauxEuro : 1) : budget, l = CONFIG.biens.filter(x => x.type === (v.type || type) && x.prix <= m), ici = l.filter(x => x.quartier === (v.quartier || quartier)); return (ici.length ? ici : l).slice(0, 3); },
       surRdv: rdv => signaler({ type: "rdv", rdv }), voirAgent: cadreMaquette ? () => signaler({ type: "agent" }) : null
     });
   } catch (e) { console.error(e); $("note-wa").textContent = "La démonstration ne s’est pas chargée. Rechargez la page."; $("voie-wa").scrollIntoView(); }

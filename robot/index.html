@@ -26,7 +26,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--taxi);outlin
 .fil{overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain;background:#efe7dd}
 .m{max-width:86%;padding:7px 11px;border-radius:4px 12px 12px;background:#fff;white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start}
 .m.droite{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}.m.robot.droite{background:#fff3cf}
-.m small{display:block;font-size:12.5px;color:#55656a;text-align:right}.m .de{text-align:left;font-weight:600}
+.m,.ch button{unicode-bidi:plaintext}.m small{display:block;font-size:12.5px;color:#55656a;text-align:right}.m .de{text-align:left;font-weight:600}
 .note{align-self:center;text-align:center;font-size:13.5px;background:#fffdf6;border-radius:10px;padding:5px 12px;color:var(--doux)}
 .ch{width:86%;display:grid;gap:5px}.ch button{min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:#fff;color:#04705f;font-weight:600}
 form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px;background:#f0f2f5;align-items:end}
@@ -46,12 +46,13 @@ body[data-vue=client] .agence,body[data-vue=agent] .cote{display:none}}
 <main class="scene">
 <section class="cote" aria-label="Téléphone du client"><h2>Ce que voit le client</h2>
 <div class="tel"><div class="tete"><i class="rond">A</i><div><b>Atlas Immo Casablanca</b><span>Assistant automatique</span></div></div><div class="fil" id="fil-c" aria-live="polite"></div>
-<form id="f-c"><textarea id="t-c" aria-label="Message du client" rows="1"></textarea><button class="b plein">Envoyer</button></form></div></section>
+<form id="f-c"><textarea id="t-c" aria-label="Message du client" dir="auto" rows="1"></textarea><button class="b plein">Envoyer</button></form></div></section>
 <section class="agence" aria-label="Ce que reçoit l’agence"><h2>Ce que reçoit l’agence</h2>
 <div class="fiche" id="fiche"></div>
 <div class="recu"><div class="agenda"><h3>Agenda</h3><div id="agenda"></div></div><div class="mail"><h3>Email à l’agent</h3><div id="mail"></div></div></div>
 </section>
 </main>
+<script src="../darija.js"></script>
 <script>
 const $ = i => document.getElementById(i), el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
 const bouton = (t, c, f) => { const b = el("button", t, "b " + c); b.type = "button"; b.onclick = f; return b; };
@@ -82,47 +83,46 @@ function robot(texte, choix = []) {
   setTimeout(() => { if (p !== partie) return; dire("robot", texte); moi.choix = choix; peindre(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 600);
 }
 const AGENT = "Parler à un agent";
+// Le client écrit en darija : le robot répond en darija, dans le même alphabet. La fiche de l'agence reste en français.
+const L = (francais, cle, x) => Darija.texte(moi.langue, francais, cle, x), mot = s => Darija.mot(moi.langue, s);
 function demander(etape, avant = "") {
   moi.etape = etape; const f = moi.fiche;
-  if (etape === "type") robot(avant + "Que cherchez-vous ?", ["Appartement", "Magasin", AGENT]);
-  if (etape === "quartier") robot(avant + "Dans quel quartier ?", ["Zenata", "Maarif", "Peu importe"]);
-  if (etape === "budget") robot(avant + "Quel est votre budget maximum ? Vous pouvez aussi l’écrire.", BUDGETS[f.type].map(prix));
-  if (etape === "criteres") robot(avant + "Un critère important ? Vous pouvez en écrire plusieurs.", [...CRITERES[f.type], "Peu importe"]);
+  if (etape === "type") robot(avant + L("Que cherchez-vous ?", "type"), ["Appartement", "Magasin", AGENT]);
+  if (etape === "quartier") robot(avant + L("Dans quel quartier ?", "quartier"), ["Zenata", "Maarif", "Peu importe"]);
+  if (etape === "budget") robot(avant + L("Quel est votre budget maximum ? Vous pouvez aussi l’écrire.", "budget"), BUDGETS[f.type].map(prix));
+  if (etape === "criteres") robot(avant + L("Un critère important ? Vous pouvez en écrire plusieurs.", "criteres"), [...CRITERES[f.type], "Peu importe"]);
   if (etape === "bien") {
-    const ok = BIENS.filter(b => b.type === f.type && b.prix <= f.budget), ici = ok.filter(b => b.quartier === f.quartier), l = ici.length ? ici : ok;
-    if (!l.length) { robot(avant + "Je n’ai pas de bien adapté dans ce budget. Un agent peut chercher pour vous.", [AGENT]); return; }
-    const intro = ici.length || f.quartier === "Peu importe" ? "Voici ce que je peux vous proposer :" : `Rien à ${f.quartier} dans ce budget, mais voici d’autres quartiers :`;
+    const ok = BIENS.filter(b => b.type === f.type && b.prix <= f.budget), ici = ok.filter(b => b.quartier === f.quartier), l = ici.length ? ici : ok; moi.liste = l;
+    if (!l.length) { robot(avant + L("Je n’ai pas de bien adapté dans ce budget. Un agent peut chercher pour vous.", "aucunBien"), [AGENT]); return; }
+    const intro = ici.length || f.quartier === "Peu importe" ? L("Voici ce que je peux vous proposer :", "biens") : L(`Rien à ${f.quartier} dans ce budget, mais voici d’autres quartiers :`, "ailleurs", f.quartier);
     robot(avant + intro + l.map(b => { const sans = f.criteres.filter(c => !b.atouts.includes(c)); return `\n\n${b.nom}, ${b.quartier}\n${prix(b.prix)}\n${b.atouts.join(", ")}${sans.length ? ` (sans ${sans.join(", ").toLowerCase()})` : ""}`; }).join(""), [...l.map(b => b.nom), AGENT]);
   }
-  if (etape === "forme") robot(avant + "Comment voulez-vous découvrir ce bien ?", ["Visite sur place", "Visio", "Appel"]);
+  if (etape === "forme") robot(avant + L("Comment voulez-vous découvrir ce bien ?", "forme"), ["Visite sur place", "Visio", "Appel"]);
   if (etape === "creneau") {
     moi.creneaux = []; for (let j = 1; moi.creneaux.length < 4; j++) for (const h of [11, 17]) { const d = new Date(); d.setDate(d.getDate() + j); d.setHours(h, 0, 0, 0); if (d.getDay()) moi.creneaux.push(+d); }
-    robot(avant + "Quel moment vous convient ?", [...moi.creneaux.map(quand), AGENT]);
+    robot(avant + L("Quel moment vous convient ?", "creneau"), [...moi.creneaux.map(quand), AGENT]);
   }
 }
-function montant(s) {
-  const m = simple(s).replace(/[\s\u00a0\u202f]/g, "").match(/(\d+(?:[.,]\d+)?)(millions?|m(?!ad)|k|mille)?/); if (!m) return 0;
-  const u = m[2] || "", n = u ? parseFloat(m[1].replace(",", ".")) * (u[0] === "k" || u === "mille" ? 1e3 : 1e6) : +m[1].replace(/[.,]/g, "");
-  return Math.round(n * (/€|euro/i.test(s) ? TAUX_EURO : 1));
-}
+const montant = s => { const m = Darija.montant(s); return m ? Math.round(m.n * (m.euro ? TAUX_EURO : 1)) : 0; }; // « 120 mlyoun » = 120 millions de centimes
 const resume = f => [f.type, f.quartier === "Peu importe" ? "quartier libre" : f.quartier, f.budget && prix(f.budget) + " maximum", f.criteres && f.criteres.length && "avec " + f.criteres.join(", ").toLowerCase()].filter(Boolean).join(", ");
-function versAgent() { moi.etape = "attente"; moi.mail = `Un client demande à parler à un agent.\n${resume(moi.fiche) || "Recherche non précisée"}\nÀ rappeler sur son WhatsApp.`; robot("C’est noté, un agent de l’agence va vous écrire ou vous appeler, depuis un autre numéro. Écrivez « menu » pour reprendre avec moi."); }
-function client(s) {
-  dire("client", s);
-  const m = simple(s), f = moi.fiche, e = moi.etape, perdu = "Je n’ai pas compris. Choisissez une réponse ci-dessous.\n\n"; moi.choix = [];
+function versAgent() { moi.etape = "attente"; moi.mail = `Un client demande à parler à un agent.\n${resume(moi.fiche) || "Recherche non précisée"}\nÀ rappeler sur son WhatsApp.`; robot(L("C’est noté, un agent de l’agence va vous écrire ou vous appeler, depuis un autre numéro. Écrivez « menu » pour reprendre avec moi.", "agent")); }
+function client(s, bouton) {
+  if (!bouton) moi.langue = Darija.langueDe(s, moi.langue);
+  dire("client", bouton ? mot(s) : s);
+  const m = simple(s), f = moi.fiche, e = moi.etape, perdu = L("Je n’ai pas compris. Choisissez une réponse ci-dessous.", "pasCompris") + "\n\n"; moi.choix = [];
   {
-    if (/\bagent\b|quelqu.un|conseiller/.test(m)) versAgent();
-    else if (e === "debut") demander("type", `Bonjour, je suis l’assistant automatique de ${AGENCE}. `);
+    if (/\bagent\b|quelqu.un|conseiller/.test(m) || (!bouton && Darija.agent(s, e))) versAgent();
+    else if (e === "debut") { const t = Darija.typeDans(m), salut = L(`Bonjour, je suis l’assistant automatique de ${AGENCE}.`, "bonjour", AGENCE) + (moi.langue === "francais" ? " " : "\n\n"); if (t) f.type = t; demander(t ? "quartier" : "type", salut); }
     else if (/\bmenu\b/.test(m)) { moi.fiche = {}; demander("type"); }
-    else if (e === "type") { const t = /appart/.test(m) ? "Appartement" : /magasin|commerce|local/.test(m) ? "Magasin" : ""; if (t) { f.type = t; demander("quartier"); } else demander("type", perdu); }
-    else if (e === "quartier") { const q = ["Zenata", "Maarif"].find(q => m.includes(simple(q))) || (/importe|partout/.test(m) ? "Peu importe" : ""); if (q) { f.quartier = q; demander("budget"); } else demander("quartier", perdu); }
-    else if (e === "budget") { const n = montant(s); if (n >= 50000) { f.budget = n; demander("criteres"); } else demander("budget", perdu); }
-    else if (e === "criteres") { const l = CRITERES[f.type].filter(c => m.includes(simple(c))); if (l.length || /importe|aucun|non/.test(m)) { f.criteres = l; demander("bien"); } else demander("criteres", perdu); }
-    else if (e === "bien") { const b = BIENS.find(b => simple(b.nom) === m); if (b) { f.bien = `${b.nom}, ${b.quartier}`; demander("forme"); } else demander("bien", perdu); }
-    else if (e === "forme") { const x = /visio/.test(m) ? "Visio" : /appel/.test(m) ? "Appel" : /visite/.test(m) ? "Visite sur place" : ""; if (x) { moi.forme = x; demander("creneau"); } else demander("forme", perdu); }
-    else if (e === "creneau") { const t = moi.creneaux.find(t => simple(quand(t)) === m); if (t) { moi.rdv = { texte: `${moi.forme}, ${quand(t)}`, bien: f.bien }; moi.etape = "fin"; moi.mail = `Nouveau rendez-vous : ${moi.rdv.texte}\n${f.bien}\nRecherche : ${resume(f)}`; robot(`C’est réservé : ${moi.forme.toLowerCase()} le ${quand(t)}.\n${f.bien}.\n\n${moi.forme === "Visio" ? "Un agent vous enverra le lien, depuis un autre numéro." : moi.forme === "Appel" ? "Un agent vous appellera, depuis un autre numéro." : "Point de rendez-vous : à l’agence."}\n\nÀ bientôt !`); } else demander("creneau", perdu); }
-    else if (e === "fin") robot("Votre rendez-vous est bien noté. Écrivez « menu » pour une nouvelle recherche, ou « agent » pour parler à quelqu’un.");
-    else if (e === "attente") robot("Un agent vous répondra. Écrivez « menu » pour reprendre avec moi.");
+    else if (e === "type") { const t = Darija.typeDans(m); if (t) { f.type = t; demander("quartier"); } else demander("type", perdu); }
+    else if (e === "quartier") { const q = /importe|partout/.test(m) || Darija.peuImporte(s) ? "Peu importe" : Darija.doute(s) ? "" : Darija.trouverQuartier(s, ["Zenata", "Maarif"]); if (q) { f.quartier = q; demander("budget"); } else demander("quartier", perdu); }
+    else if (e === "budget") { const n = montant(s); if (n >= 50000) { f.budget = n; demander("criteres", bouton ? "" : L(`Budget noté : ${prix(n)}.`, "budgetNote", prix(n)) + "\n\n"); } else demander("budget", perdu); }
+    else if (e === "criteres") { const l = Darija.criteres(s, CRITERES[f.type]); if (l.length || /importe|aucun|\bnon\b/.test(m) || Darija.rien(s) || Darija.peuImporte(s)) { f.criteres = l; demander("bien"); } else demander("criteres", perdu); }
+    else if (e === "bien") { const b = BIENS.find(b => simple(b.nom) === m) || (Darija.doute(s) ? null : (moi.liste || [])[Darija.rang(s)]); if (b) { f.bien = `${b.nom}, ${b.quartier}`; demander("forme"); } else demander("bien", perdu); }
+    else if (e === "forme") { const x = /visio/.test(m) ? "Visio" : /appel/.test(m) ? "Appel" : /visite/.test(m) ? "Visite sur place" : Darija.doute(s) ? "" : Darija.forme(s); if (x) { moi.forme = x; demander("creneau"); } else demander("forme", perdu); }
+    else if (e === "creneau") { const t = moi.creneaux.find(t => simple(quand(t)) === m); if (t) { moi.rdv = { texte: `${moi.forme}, ${quand(t)}`, bien: f.bien }; moi.etape = "fin"; moi.mail = `Nouveau rendez-vous : ${moi.rdv.texte}\n${f.bien}\nRecherche : ${resume(f)}`; robot(`${L(`C’est réservé : ${moi.forme.toLowerCase()} le ${quand(t)}.`, "reserve", `${mot(moi.forme)} ${mot(quand(t))}`)}\n${f.bien}.\n\n${moi.forme === "Visio" ? L("Un agent vous enverra le lien, depuis un autre numéro.", "suiteVisio") : moi.forme === "Appel" ? L("Un agent vous appellera, depuis un autre numéro.", "suiteAppel") : L("Point de rendez-vous : à l’agence.", "agence")}\n\n${L("À bientôt !", "aBientot")}`); } else demander("creneau", perdu); }
+    else if (e === "fin") robot(L("Votre rendez-vous est bien noté. Écrivez « menu » pour une nouvelle recherche, ou « agent » pour parler à quelqu’un.", "dejaNote"));
+    else if (e === "attente") robot(L("Un agent vous répondra. Écrivez « menu » pour reprendre avec moi.", "attente"));
   }
   peindre();
 }
@@ -132,8 +132,11 @@ function bulle(m) {
   const b = el("div", "", `m ${m.de}${m.de === "client" ? " droite" : ""}`); b.append(m.texte, el("small", heure(m.t))); return b;
 }
 function peindre() {
-  const fc = moi.msgs.map(bulle); if (!fc.length) fc.push(el("p", "Écrivez comme un client, ou envoyez le message déjà prêt ci-dessous.", "note"));
-  if (moi.choix.length) { const d = el("div", "", "ch"); for (const x of moi.choix) { const b = el("button", x); b.type = "button"; b.onclick = () => client(x); d.append(b); } fc.push(d); }
+  const fc = moi.msgs.map(bulle); if (!fc.length) {
+    const d = el("div", "", "ch"); for (const x of ["Salam, bghit nchri chi bartma", "السلام عليكم، بغيت نشري شقة"]) { const b = el("button", x); b.type = "button"; b.onclick = () => { $("t-c").value = ""; client(x); }; d.append(b); }
+    fc.push(el("p", "Écrivez comme un client, ou envoyez le message déjà prêt ci-dessous. Le robot comprend aussi la darija :", "note"), d);
+  }
+  if (moi.choix.length) { const d = el("div", "", "ch"); for (const x of moi.choix) { const b = el("button", mot(x)); b.type = "button"; b.onclick = () => client(x, true); d.append(b); } fc.push(d); }
   $("fil-c").replaceChildren(...fc); $("fil-c").scrollTop = 1e6;
   const f = moi.fiche, dl = el("dl");
   for (const [n, v] of [["Recherche", f.type], ["Quartier", f.quartier], ["Budget maximum", f.budget && prix(f.budget)], ["Critères", f.criteres && (f.criteres.join(", ") || "Aucun")], ["Bien choisi", f.bien]]) { const x = el("div"); x.append(el("dt", n), el("dd", v || "En attente", v ? "" : "vide")); dl.append(x); }

@@ -1,6 +1,7 @@
 /*
   Simulation de WhatsApp pour la maquette. Chargée seulement quand CONFIG.whatsapp est vide.
   Rien n'est envoyé. Les réponses suivent celles du robot à boutons (robot-whatsapp.gs).
+  Le client peut écrire en darija : vocabulaire et réponses viennent de darija.js, chargé avant ce fichier.
 */
 const DemoWhatsApp = (() => {
   const el = (t, txt, c) => { const e = document.createElement(t); if (txt) e.textContent = txt; if (c) e.className = c; return e; };
@@ -15,6 +16,7 @@ const DemoWhatsApp = (() => {
 .wapp .simu{background:#fff3cf;padding:7px 14px;font-size:13px;text-align:center}.wapp .simu a{display:block;padding:9px 0 7px;color:#0b5a4d;font-weight:600;font-size:14.5px}
 .wapp .fil{overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
 .wapp .m{max-width:86%;background:#fff;border-radius:4px 12px 12px;padding:8px 11px;white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start}
+.wapp .m,.wapp .ch button{unicode-bidi:plaintext}
 .wapp .m.moi{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}
 .wapp .ch{align-self:flex-start;width:86%;display:grid;gap:5px}.wapp .ch button{min-height:44px;padding:9px 12px;border:0;border-radius:10px;background:#fff;color:#04705f;font:600 15.5px/1.3 "Albert Sans",Arial,sans-serif;cursor:pointer}
 .wapp .ch button:disabled{color:#5c6b70;background:#f6f3ee;cursor:default}.wapp .ch button.pris{background:#d9fdd3;color:#0b5a4d}
@@ -39,42 +41,48 @@ const DemoWhatsApp = (() => {
     return l;
   }
 
-  function ouvrir({ agence, texte, bien, biens, client, numero, recherche, prix, nomBien, surRdv, voirAgent }) {
+  function ouvrir({ quartiers = [], agence, texte, bien, biens, client, numero, recherche, prix, nomBien, surRdv, voirAgent }) {
     const d = el('dialog', '', 'wapp'), tel = el('div', '', 'tel'), h = el('div', '', 'h'), t = el('div'), x = el('button', '×'), fil = el('div', '', 'fil'), f = el('form'), z = el('textarea'), ok = el('button', 'Envoyer');
-    d.setAttribute('aria-label', 'Simulation de WhatsApp avec ' + agence); x.type = 'button'; x.setAttribute('aria-label', 'Fermer WhatsApp'); z.rows = 1; z.setAttribute('aria-label', 'Votre message'); fil.setAttribute('aria-live', 'polite');
+    d.setAttribute('aria-label', 'Simulation de WhatsApp avec ' + agence); x.type = 'button'; x.setAttribute('aria-label', 'Fermer WhatsApp'); z.rows = 1; z.dir = 'auto'; z.setAttribute('aria-label', 'Votre message'); fil.setAttribute('aria-live', 'polite');
     t.append(el('b', agence), el('span', 'Assistant automatique')); h.append(el('i', agence[0]), t, x); f.append(z, ok); const simu = el('p', 'Simulation : rien n’est envoyé.', 'simu'), vrai = el('a', 'Essayer dans mon vrai WhatsApp (je choisis le contact)');
     const lier = () => { vrai.href = 'https://wa.me/?text=' + encodeURIComponent(z.value.trim() || texte); }; vrai.target = '_blank'; vrai.rel = 'noopener'; vrai.onclick = lier; lier(); // sans numéro : WhatsApp demande à qui envoyer
     simu.append(vrai); tel.append(h, simu, fil, f); d.append(tel); document.body.append(d);
     const grandir = () => { z.style.height = 'auto'; z.style.height = Math.min(130, z.scrollHeight) + 'px'; };
-    let etape = 'debut', forme = '', fin = false, attente = Promise.resolve();
+    let langue = 'francais', vus = [], voulu = {}, etape = 'debut', forme = '', fin = false, attente = Promise.resolve();
     const bas = () => { fil.scrollTop = fil.scrollHeight; };
+    const L = (francais, cle, x) => Darija.texte(langue, francais, cle, x), mot = s => Darija.mot(langue, s);
     const moi = s => { fil.append(el('p', s, 'm moi')); bas(); };
     const robot = (s, choix) => { attente = attente.then(() => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 550))).then(() => {
       if (fin) return; fil.append(el('p', s, 'm'));
-      if (choix) { const c = el('div', '', 'ch'); for (const [nom, suite] of choix) { const b = el('button', nom); b.type = 'button'; b.onclick = () => { c.querySelectorAll('button').forEach(k => k.disabled = true); b.classList.add('pris'); moi(nom); suite(); }; c.append(b); } fil.append(c); }
+      if (choix) { const c = el('div', '', 'ch'); for (const [nom, suite] of choix) { const b = el('button', mot(nom)); b.type = 'button'; b.onclick = () => { c.querySelectorAll('button').forEach(k => k.disabled = true); b.classList.add('pris'); moi(mot(nom)); suite(); }; c.append(b); } fil.append(c); }
       bas(); }); };
     const fermerChoix = () => fil.querySelectorAll('.ch button').forEach(b => b.disabled = true);
-    const agent = () => { etape = 'fin'; robot('C’est noté, un agent de l’agence va vous écrire ou vous appeler, depuis un autre numéro. Écrivez « menu » si vous voulez reprendre avec moi.'); };
+    const agent = () => { etape = 'fin'; robot(L('C’est noté, un agent de l’agence va vous écrire ou vous appeler, depuis un autre numéro. Écrivez « menu » si vous voulez reprendre avec moi.', 'agent')); };
     const proposer = avant => {
-      etape = 'bien'; const l = biens();
-      robot(avant + (l.length ? 'Voici ce que je peux vous proposer :\n\n' + l.map(b => `${nomBien(b)}, ${b.quartier}\n${prix(b.prix)}. ${b.livraison}\n${b.atouts.join(', ')}`).join('\n\n') + '\n\nLequel voulez-vous découvrir ?' : 'Je n’ai pas de bien adapté dans ce budget pour l’instant. Un agent peut chercher pour vous.'),
+      etape = 'bien'; const l = vus = biens(voulu);
+      robot(avant + (l.length ? L('Voici ce que je peux vous proposer :', 'biens') + '\n\n' + l.map(b => `${nomBien(b)}, ${b.quartier}\n${prix(b.prix)}. ${b.livraison}\n${b.atouts.join(', ')}`).join('\n\n') + '\n\n' + L('Lequel voulez-vous découvrir ?', 'lequel') : L('Je n’ai pas de bien adapté dans ce budget pour l’instant. Un agent peut chercher pour vous.', 'aucunBien')),
         [...l.map(b => [`${b.type} ${b.detail}`, () => { bien = b; demanderForme(''); }]), ['Parler à un agent', agent]]);
     };
-    const demanderForme = avant => { etape = 'forme'; robot(`${avant}${nomBien(bien)}, ${bien.quartier}\n${prix(bien.prix)}. ${bien.livraison}\nAtouts : ${bien.atouts.join(', ')}\n\nComment voulez-vous découvrir ce bien ?`, [...['Visite sur place', 'Visio', 'Appel'].map(n => [n, () => demanderCreneau(n)]), ['Parler à un agent', agent]]); };
-    const demanderCreneau = n => { forme = n; etape = 'creneau'; robot('Quel moment vous convient ? Les heures sont celles de Casablanca.', [...creneaux(n).map(c => [lisible(c), () => reserver(c)]), ['Parler à un agent', agent]]); };
+    const demanderForme = avant => { etape = 'forme'; robot(`${avant}${nomBien(bien)}, ${bien.quartier}\n${prix(bien.prix)}. ${bien.livraison}\n${langue === 'francais' ? 'Atouts : ' : ''}${bien.atouts.join(', ')}\n\n${L('Comment voulez-vous découvrir ce bien ?', 'forme')}`, [...['Visite sur place', 'Visio', 'Appel'].map(n => [n, () => demanderCreneau(n)]), ['Parler à un agent', agent]]); };
+    const demanderCreneau = n => { forme = n; etape = 'creneau'; robot(L('Quel moment vous convient ? Les heures sont celles de Casablanca.', 'creneau'), [...creneaux(n).map(c => [lisible(c), () => reserver(c)]), ['Parler à un agent', agent]]); };
     const reserver = c => {
       etape = 'fin'; pris.add(+c);
-      robot(`C’est réservé : ${forme.toLowerCase()} le ${lisible(c)}, heure de Casablanca.\n${nomBien(bien)}, ${bien.quartier}.\n${forme === 'Visite sur place' ? 'Point de rendez-vous : à l’agence.' : forme === 'Visio' ? 'Un agent vous enverra le lien sur WhatsApp, depuis un autre numéro.' : 'Un agent vous appellera, depuis un autre numéro.'}\n\nÀ bientôt !`, voirAgent && [['Voir ce rendez-vous côté agent', () => { d.close(); voirAgent(); }]]);
+      robot(`${L(`C’est réservé : ${forme.toLowerCase()} le ${lisible(c)}, heure de Casablanca.`, 'reserve', `${mot(forme)} ${mot(lisible(c))}`)}\n${nomBien(bien)}, ${bien.quartier}.\n${forme === 'Visite sur place' ? L('Point de rendez-vous : à l’agence.', 'agence') : forme === 'Visio' ? L('Un agent vous enverra le lien sur WhatsApp, depuis un autre numéro.', 'suiteVisio') : L('Un agent vous appellera, depuis un autre numéro.', 'suiteAppel')}\n\n${L('À bientôt !', 'aBientot')}`, voirAgent && [['Voir ce rendez-vous côté agent', () => { d.close(); voirAgent(); }]]);
       attente.then(() => surRdv({ date: c.toISOString().slice(0, 16), forme, client, whatsapp: numero, bien: bien.ref, resume: recherche }));
     };
     const repondre = s => {
-      const m = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); fermerChoix();
-      if (/\bagent\b|parler a|quelqu/.test(m)) return agent();
-      if (etape === 'debut' || /\bmenu\b/.test(m)) { const a = `Bonjour, je suis l’assistant automatique de ${agence}. Vos réponses sont enregistrées par l’agence pour traiter votre demande.\n\n`; return etape === 'debut' && bien ? demanderForme(a) : proposer(etape === 'debut' ? a : ''); }
-      if (etape === 'fin') return robot('Un agent vous répondra. Écrivez « menu » pour reprendre avec moi.');
-      const f = /visio|video/.test(m) ? 'Visio' : /appel|telephone/.test(m) ? 'Appel' : /visite|place/.test(m) ? 'Visite sur place' : '';
+      const m = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); fermerChoix(); langue = Darija.langueDe(s, langue);
+      if (/\bagent\b|parler a|quelqu/.test(m) || Darija.agent(s, etape)) return agent();
+      // Ce que le client écrit prime sur le formulaire du site, sauf s'il parle déjà d'un bien précis.
+      const dit = { type: Darija.typeDans(m), quartier: /importe/.test(m) || Darija.peuImporte(s) ? 'Peu importe' : Darija.doute(s) ? '' : Darija.trouverQuartier(s, quartiers), budget: Darija.montant(s) };
+      const cherche = !bien && s !== texte && ['type', 'quartier', 'budget'].filter(k => dit[k]); if (cherche) for (const k of cherche) voulu[k] = dit[k];
+      if (etape === 'debut' || /\bmenu\b/.test(m)) { const a = L(`Bonjour, je suis l’assistant automatique de ${agence}. Vos réponses sont enregistrées par l’agence pour traiter votre demande.`, 'bonjour', agence) + '\n\n'; return etape === 'debut' && bien ? demanderForme(a) : proposer(etape === 'debut' ? a : ''); }
+      if (etape === 'fin') return robot(L('Un agent vous répondra. Écrivez « menu » pour reprendre avec moi.', 'attente'));
+      const f = /visio|video/.test(m) ? 'Visio' : /appel|telephone/.test(m) ? 'Appel' : /visite|place/.test(m) ? 'Visite sur place' : Darija.doute(s) ? '' : Darija.forme(s);
       if (f && bien) return demanderCreneau(f);
-      const avant = 'Je n’ai pas compris. Choisissez une réponse ci-dessous.\n\n';
+      const choisi = etape === 'bien' && !Darija.doute(s) && vus[Darija.rang(s)]; if (choisi) { bien = choisi; return demanderForme(''); }
+      if (etape === 'bien' && cherche && cherche.length) return proposer('');
+      const avant = L('Je n’ai pas compris. Choisissez une réponse ci-dessous.', 'pasCompris') + '\n\n';
       return etape === 'bien' || !bien ? proposer(avant) : etape === 'creneau' ? demanderCreneau(forme) : demanderForme(avant);
     };
     f.onsubmit = e => { e.preventDefault(); const s = z.value.trim(); if (!s) return; moi(s); z.value = ''; grandir(); repondre(s); };
